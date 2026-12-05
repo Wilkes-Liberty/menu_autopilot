@@ -88,7 +88,6 @@ final class LinkInfoTool extends MenuAutopilotToolBase {
       return $info;
     }
 
-    // Same map the reporter already exposes; do not call the .module helper.
     $data = $this->statusReporter->getData($link);
     $menu = (string) $link->getMenuName();
     $info['found'] = TRUE;

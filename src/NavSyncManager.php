@@ -550,6 +550,9 @@ final class NavSyncManager implements DestructableInterface {
    * Whether a node belongs to a source descriptor's result set.
    */
   private function nodeMatchesSource(NodeInterface $node, array $source): bool {
+    // Keep membership aligned with NavSourceResolver. Do not call
+    // resolve(): that applies limit and published filters this check
+    // does not.
     return match ($source['type'] ?? 'none') {
       'manual' => in_array((int) $node->id(), array_map('intval', $source['nodes'] ?? []), TRUE),
       'bundle' => $node->bundle() === ($source['bundle'] ?? NULL),
@@ -606,7 +609,7 @@ final class NavSyncManager implements DestructableInterface {
     ];
     // A translatable link is created in the node's language, so the other
     // languages can be added on it. A bundle that cannot be translated keeps
-    // the language create() assigns, which is what this did before.
+    // the language create() assigns.
     $storage = $this->entityTypeManager->getStorage('menu_link_content');
     $probe = $storage->create([]);
     if ($probe->isTranslatable() && !$node->language()->isLocked()) {

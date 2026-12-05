@@ -187,10 +187,13 @@ invariants. The module ships menu data, not frontend markup.
 
 ## Source & releases
 
-Development happens on [GitHub](https://github.com/Wilkes-Liberty/menu_autopilot) (issues and
-pull requests welcome there); the repository is mirrored to
-[git.drupalcode.org](https://git.drupalcode.org/project/menu_autopilot), and tagged releases are
-published on [drupal.org](https://www.drupal.org/project/menu_autopilot) and installable with
+Development happens on [GitHub](https://github.com/Wilkes-Liberty/menu_autopilot).
+Pull requests stay there. Module bugs and feature requests use the
+[Drupal.org issue queue](https://www.drupal.org/project/issues/menu_autopilot);
+keep that issue as the canonical record for module behavior. The repository
+is mirrored to [git.drupalcode.org](https://git.drupalcode.org/project/menu_autopilot),
+and tagged releases are published on
+[drupal.org](https://www.drupal.org/project/menu_autopilot) and installable with
 Composer.
 
 ## Maintainers
