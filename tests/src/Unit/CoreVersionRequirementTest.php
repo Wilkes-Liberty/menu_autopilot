@@ -11,9 +11,9 @@ use Symfony\Component\Yaml\Yaml;
 /**
  * The declared Drupal range must keep the supported floors and include 12.
  *
- * PR #8 narrowed the claim from ^10.3 || ^11 to ^10.6 || ^11.3 and added CI
- * that actually runs those floors. Adding || ^12 must not quietly reopen
- * 10.5 or 11.2, and the optional MCP submodule must not claim 12 until its
+ * The claim was narrowed from ^10.3 || ^11 to ^10.6 || ^11.3, with CI that
+ * actually runs those floors. Adding || ^12 must not quietly reopen 10.5
+ * or 11.2, and the optional MCP submodule must not claim 12 until its
  * dependencies do.
  *
  * @group menu_autopilot
