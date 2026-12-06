@@ -133,9 +133,15 @@ final class NavSourceResolver {
    *
    * Preserve uses title ascending so newly appended children (and a limit,
    * if set) have a stable order. Existing child weights are left alone by
-   * NavSyncManager.
+   * NavSyncManager. Unknown keys use the reporter allow-list default
+   * (title_asc).
    */
   private function applySort(QueryInterface $query, string $sort): void {
+    // Honor only SORT_KEYS. Preserve is title ASC for the query; weights
+    // stay with the sync manager.
+    $sort = in_array($sort, NavStatusReporter::SORT_KEYS, TRUE)
+      ? $sort
+      : 'title_asc';
     [$field, $direction] = match ($sort) {
       'title_desc' => ['title', 'DESC'],
       'created_desc' => ['created', 'DESC'],

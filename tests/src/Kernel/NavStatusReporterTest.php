@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\menu_autopilot\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\menu_autopilot\NavStatusReporter;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
 use Drupal\menu_link_content\MenuLinkContentInterface;
 
@@ -132,6 +133,8 @@ final class NavStatusReporterTest extends KernelTestBase {
    * @covers ::managedMenus
    * @covers ::getSource
    * @covers ::existingChildrenPolicy
+   * @covers ::sortKey
+   * @covers ::sortOptions
    * @covers ::isManaged
    * @covers ::getData
    * @covers ::preservesEditorOrder
@@ -154,6 +157,18 @@ final class NavStatusReporterTest extends KernelTestBase {
     $this->assertSame('add', $source['existing_children']);
     $this->assertSame('add', $reporter->existingChildrenPolicy($source));
     $this->assertSame('adopt', $reporter->existingChildrenPolicy(['existing_children' => 'unknown']));
+    $this->assertSame('title_asc', $reporter->sortKey($source));
+    $this->assertSame(
+      'title_asc',
+      $reporter->sortKey(['sort' => 'unknown']),
+    );
+    foreach (NavStatusReporter::SORT_KEYS as $key) {
+      $this->assertSame($key, $reporter->sortKey(['sort' => $key]));
+      $this->assertNotSame(
+        '',
+        trim(strip_tags((string) $reporter->sortOptions()[$key])),
+      );
+    }
 
     $this->assertFalse($reporter->isManaged($parent));
     $this->assertTrue($reporter->isManaged($child));

@@ -6,7 +6,9 @@ namespace Drupal\Tests\menu_autopilot\Kernel;
 
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\menu_autopilot\Form\MenuAutopilotSettingsForm;
 use Drupal\menu_autopilot\Form\MenuLinkAutopilotForm;
+use Drupal\menu_autopilot\NavStatusReporter;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
 use Drupal\menu_link_content\MenuLinkContentInterface;
 use Drupal\node\Entity\Node;
@@ -16,10 +18,10 @@ use Drupal\node\Entity\Node;
  *
  * These cases call hook and .module helpers (after-build, the 10201
  * marker backfill), MenuLinkAutopilotForm for operator-copy lists, and
- * NavStatusReporter for existing-children policy. They are not the
- * sync engine. The released-child after-build case used to sit on
- * NavSyncManagerTest after a source-off sync; it belongs here with
- * the other form stubs.
+ * NavStatusReporter for existing-children policy and sort keys. They
+ * are not the sync engine. The released-child after-build case used to
+ * sit on NavSyncManagerTest after a source-off sync; it belongs here
+ * with the other form stubs.
  *
  * @group menu_autopilot
  */
@@ -57,10 +59,6 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
     foreach ($help as $text) {
       $this->assertNotSame('', trim(strip_tags((string) $text)));
     }
-    $this->assertSame(
-      ['title_asc', 'title_desc', 'created_desc', 'created_asc', 'preserve'],
-      array_keys($form->sortOptions()),
-    );
     $named = MenuLinkContent::create([
       'title' => 'Platforms',
       'menu_name' => 'main',
@@ -93,6 +91,85 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
       'adopt',
       $reporter->existingChildrenPolicy(['existing_children' => 'unknown']),
     );
+
+    // Sort keys: settings labels follow the allow-list; unknown → title_asc.
+    foreach (NavStatusReporter::SORT_KEYS as $key) {
+      $this->assertSame($key, $reporter->sortKey(['sort' => $key]));
+      $label = trim(strip_tags((string) $reporter->sortOptions()[$key]));
+      $this->assertNotSame('', $label);
+    }
+    $this->assertSame('title_asc', $reporter->sortKey(['sort' => 'unknown']));
+    $this->assertSame('title_asc', $reporter->sortKey([]));
+
+    $this->config('menu_autopilot.settings')
+      ->set('default_sort', 'not_a_sort')
+      ->save();
+    $form_builder = $this->container->get('form_builder');
+    $settings_form = $form_builder->getForm(MenuAutopilotSettingsForm::class);
+    $this->assertSame(
+      NavStatusReporter::SORT_KEYS,
+      array_keys($settings_form['defaults']['default_sort']['#options']),
+    );
+    $this->assertSame(
+      'title_asc',
+      $settings_form['defaults']['default_sort']['#default_value'],
+    );
+  }
+
+  /**
+   * Parent-link save maps an unknown sort through the same allow-list.
+   */
+  public function testBuildLinkUnknownSortBecomesTitleAsc(): void {
+    $form = MenuLinkAutopilotForm::create($this->container);
+    $link = MenuLinkContent::create([
+      'title' => 'Platforms',
+      'menu_name' => 'main',
+      'link' => ['uri' => 'route:<nolink>'],
+    ]);
+    $form_state = new FormState();
+    $form_state->setValue('menu_autopilot', [
+      'source_type' => 'bundle',
+      'bundle' => 'solution',
+      'sort' => 'not_a_sort',
+      'limit' => 0,
+      'existing_children' => 'adopt',
+    ]);
+    $form->buildLink($link, $form_state);
+
+    /** @var \Drupal\menu_autopilot\NavStatusReporter $reporter */
+    $reporter = $this->container->get('menu_autopilot.status_reporter');
+    $this->assertSame('title_asc', $reporter->getSource($link)['sort'] ?? NULL);
+  }
+
+  /**
+   * The resolver treats an unknown sort the same as title_asc.
+   */
+  public function testUnknownSortResolvesLikeTitleAsc(): void {
+    $this->createSolution('Zebra', TRUE);
+    $this->createSolution('Atlas', TRUE);
+    $source = [
+      'type' => 'term',
+      'reference_field' => 'field_solution_type',
+      'term' => (int) $this->platform->id(),
+      'sort' => 'title_asc',
+      'limit' => 0,
+    ];
+    /** @var \Drupal\menu_autopilot\NavSourceResolver $resolver */
+    $resolver = $this->container->get('menu_autopilot.source_resolver');
+    $this->assertSame(
+      $resolver->resolve($source),
+      $resolver->resolve(['sort' => 'not_a_sort'] + $source),
+    );
+    $ids = $resolver->resolve($source);
+    $this->assertCount(2, $ids);
+    $storage = $this->container->get('entity_type.manager')->getStorage('node');
+    $titles = [];
+    foreach ($ids as $id) {
+      $node = $storage->load($id);
+      $this->assertInstanceOf(Node::class, $node);
+      $titles[] = (string) $node->label();
+    }
+    $this->assertSame(['Atlas', 'Zebra'], $titles);
   }
 
   /**
