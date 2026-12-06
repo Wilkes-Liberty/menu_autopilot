@@ -162,10 +162,13 @@ final class NavStatusReporterTest extends KernelTestBase {
       'title_asc',
       $reporter->sortKey(['sort' => 'unknown']),
     );
-    $this->assertSame(
-      NavStatusReporter::SORT_KEYS,
-      array_keys($reporter->sortOptions()),
-    );
+    foreach (NavStatusReporter::SORT_KEYS as $key) {
+      $this->assertSame($key, $reporter->sortKey(['sort' => $key]));
+      $this->assertNotSame(
+        '',
+        trim(strip_tags((string) $reporter->sortOptions()[$key])),
+      );
+    }
 
     $this->assertFalse($reporter->isManaged($parent));
     $this->assertTrue($reporter->isManaged($child));

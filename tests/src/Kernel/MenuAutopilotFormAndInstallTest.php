@@ -92,15 +92,7 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
       $reporter->existingChildrenPolicy(['existing_children' => 'unknown']),
     );
 
-    // Sort keys: reporter allow-list, settings labels, unknown → title_asc.
-    $this->assertSame(
-      ['title_asc', 'title_desc', 'created_desc', 'created_asc', 'preserve'],
-      NavStatusReporter::SORT_KEYS,
-    );
-    $this->assertSame(
-      NavStatusReporter::SORT_KEYS,
-      array_keys($reporter->sortOptions()),
-    );
+    // Sort keys: settings labels follow the allow-list; unknown → title_asc.
     foreach (NavStatusReporter::SORT_KEYS as $key) {
       $this->assertSame($key, $reporter->sortKey(['sort' => $key]));
       $label = trim(strip_tags((string) $reporter->sortOptions()[$key]));

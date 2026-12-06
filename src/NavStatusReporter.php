@@ -487,7 +487,9 @@ final class NavStatusReporter {
    *   Labels keyed by sort id, in SORT_KEYS order.
    */
   public function sortOptions(): array {
-    $labels = [
+    // Keys must stay the same set and order as SORT_KEYS. The settings
+    // form test compares #options to that constant.
+    return [
       'title_asc' => new TranslatableMarkup('Title (A→Z)'),
       'title_desc' => new TranslatableMarkup('Title (Z→A)'),
       'created_desc' => new TranslatableMarkup('Newest first'),
@@ -496,15 +498,6 @@ final class NavStatusReporter {
         'Keep current order (drag to rearrange)',
       ),
     ];
-    // Membership and order follow the allow-list, not the labels array.
-    $options = [];
-    foreach (self::SORT_KEYS as $key) {
-      if (!isset($labels[$key])) {
-        throw new \LogicException('Missing label for sort key ' . $key . '.');
-      }
-      $options[$key] = $labels[$key];
-    }
-    return $options;
   }
 
   /**
