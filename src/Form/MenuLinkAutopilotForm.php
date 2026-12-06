@@ -243,8 +243,10 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
       '#type' => 'select',
       '#title' => $this->t('Sort children by'),
       '#description' => $this->t('“Keep current order” leaves weights alone so you can drag children on the menu overview. New items are appended at the end. The other options rewrite weights on every sync.'),
-      '#options' => $this->sortOptions(),
-      '#default_value' => $source['sort'] ?? $settings->get('default_sort') ?? 'title_asc',
+      '#options' => $this->statusReporter->sortOptions(),
+      '#default_value' => $this->statusReporter->sortKey([
+        'sort' => $source['sort'] ?? $settings->get('default_sort') ?? 'title_asc',
+      ]),
       '#states' => ['visible' => $this->visibleIfSourceType(['term', 'bundle'])],
     ];
 
@@ -365,7 +367,11 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
       'title_pattern' => trim((string) ($values['title_pattern'] ?? '')),
     ];
     if ($type === 'term' || $type === 'bundle') {
-      $source['sort'] = $values['sort'] ?? 'title_asc';
+      // Same allow-list as settings and the resolver. Unknown submitted
+      // values become title_asc.
+      $source['sort'] = $this->statusReporter->sortKey([
+        'sort' => $values['sort'] ?? 'title_asc',
+      ]);
       $source['limit'] = (int) ($values['limit'] ?? 0);
     }
     if ($type === 'term') {
@@ -424,22 +430,6 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
     return $title !== ''
       ? $this->t('Menu Autopilot: children of @parent', ['@parent' => $title])
       : $this->t('Menu Autopilot: children of this item');
-  }
-
-  /**
-   * Sort options for the parent-link form and the site-wide defaults.
-   *
-   * @return array
-   *   Translatable labels keyed by sort id.
-   */
-  public function sortOptions(): array {
-    return [
-      'title_asc' => $this->t('Title (A→Z)'),
-      'title_desc' => $this->t('Title (Z→A)'),
-      'created_desc' => $this->t('Newest first'),
-      'created_asc' => $this->t('Oldest first'),
-      'preserve' => $this->t('Keep current order (drag to rearrange)'),
-    ];
   }
 
   /**

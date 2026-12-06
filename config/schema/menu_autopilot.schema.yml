@@ -11,6 +11,16 @@ menu_autopilot.settings:
     default_sort:
       type: string
       label: 'Default child sort'
+      # Same allow-list as NavStatusReporter::SORT_KEYS. Unknown values
+      # are rejected here; PHP sortKey() still maps leftovers to title_asc.
+      constraints:
+        Choice:
+          choices:
+            - title_asc
+            - title_desc
+            - created_desc
+            - created_asc
+            - preserve
     default_limit:
       type: integer
       label: 'Default child limit (0 = unlimited)'

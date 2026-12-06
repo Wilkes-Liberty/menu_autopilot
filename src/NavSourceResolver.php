@@ -133,14 +133,20 @@ final class NavSourceResolver {
    *
    * Preserve uses title ascending so newly appended children (and a limit,
    * if set) have a stable order. Existing child weights are left alone by
-   * NavSyncManager.
+   * NavSyncManager. Unknown keys use the reporter allow-list default
+   * (title_asc); there is no silent catch-all beyond that list.
    */
   private function applySort(QueryInterface $query, string $sort): void {
+    // Honor only SORT_KEYS. A key added there without a branch here throws.
+    if (!in_array($sort, NavStatusReporter::SORT_KEYS, TRUE)) {
+      $sort = 'title_asc';
+    }
     [$field, $direction] = match ($sort) {
       'title_desc' => ['title', 'DESC'],
       'created_desc' => ['created', 'DESC'],
       'created_asc' => ['created', 'ASC'],
-      default => ['title', 'ASC'],
+      'title_asc', 'preserve' => ['title', 'ASC'],
+      default => throw new \LogicException('Unhandled sort key: ' . $sort),
     };
     $query->sort($field, $direction);
   }

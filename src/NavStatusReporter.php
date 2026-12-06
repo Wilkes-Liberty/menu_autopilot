@@ -7,6 +7,7 @@ namespace Drupal\menu_autopilot;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\menu_link_content\MenuLinkContentInterface;
 use Drupal\node\NodeInterface;
 use Drupal\path_alias\PathAliasInterface;
@@ -23,6 +24,20 @@ use Drupal\path_alias\PathAliasInterface;
  * row and a rebuild agree on which parents and children exist.
  */
 final class NavStatusReporter {
+
+  /**
+   * Child sort keys the resolver honors.
+   *
+   * The title_asc key is first: it is the default for new parents and
+   * for any stored or submitted value sortKey() does not recognize.
+   */
+  public const SORT_KEYS = [
+    'title_asc',
+    'title_desc',
+    'created_desc',
+    'created_asc',
+    'preserve',
+  ];
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
@@ -440,6 +455,56 @@ final class NavStatusReporter {
     return in_array($value, ['adopt', 'adopt_prune', 'add', 'replace'], TRUE)
       ? $value
       : 'adopt';
+  }
+
+  /**
+   * How children under a parent are ordered during sync.
+   *
+   * This is the allow-list. Form submit, config, and the resolver all
+   * come through here so an unknown stored or submitted value becomes
+   * title_asc.
+   *
+   * @param array $source
+   *   The parent source descriptor, or any array with sort.
+   *
+   * @return string
+   *   One of title_asc, title_desc, created_desc, created_asc, or
+   *   preserve. Unknown values become title_asc.
+   */
+  public function sortKey(array $source): string {
+    $value = (string) ($source['sort'] ?? 'title_asc');
+    // Only these five keys are stored or honored. Anything else is title_asc.
+    return in_array($value, self::SORT_KEYS, TRUE) ? $value : 'title_asc';
+  }
+
+  /**
+   * Translatable labels for the allowed sort keys.
+   *
+   * Settings and the parent-link form both read this map so a config
+   * screen does not have to construct the parent-link form for labels.
+   *
+   * @return array
+   *   Labels keyed by sort id, in SORT_KEYS order.
+   */
+  public function sortOptions(): array {
+    $labels = [
+      'title_asc' => new TranslatableMarkup('Title (A→Z)'),
+      'title_desc' => new TranslatableMarkup('Title (Z→A)'),
+      'created_desc' => new TranslatableMarkup('Newest first'),
+      'created_asc' => new TranslatableMarkup('Oldest first'),
+      'preserve' => new TranslatableMarkup(
+        'Keep current order (drag to rearrange)',
+      ),
+    ];
+    // Membership and order follow the allow-list, not the labels array.
+    $options = [];
+    foreach (self::SORT_KEYS as $key) {
+      if (!isset($labels[$key])) {
+        throw new \LogicException('Missing label for sort key ' . $key . '.');
+      }
+      $options[$key] = $labels[$key];
+    }
+    return $options;
   }
 
   /**
