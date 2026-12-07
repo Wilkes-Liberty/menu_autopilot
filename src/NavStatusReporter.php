@@ -166,7 +166,7 @@ final class NavStatusReporter {
       return [];
     }
     // Inline getStorage so PHPStan sees menu_link_content, not a widened
-    // EntityStorageInterface. The always-true instanceof can then go.
+    // EntityStorageInterface.
     $storage = $this->entityTypeManager->getStorage('menu_link_content');
     $ids = $storage->getQuery()
       ->condition('menu_name', $menus, 'IN')
@@ -193,8 +193,6 @@ final class NavStatusReporter {
    *   Child links, keyed by entity id.
    */
   public function loadChildren(MenuLinkContentInterface $parent): array {
-    // Same inlined storage as findDynamicParents(): loadMultiple() is
-    // already menu_link_content, so no instanceof filter.
     $storage = $this->entityTypeManager->getStorage('menu_link_content');
     $ids = $storage->getQuery()
       ->condition('menu_name', $parent->getMenuName())

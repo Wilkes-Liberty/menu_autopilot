@@ -7,7 +7,8 @@
 *.yml text
 *.md  text diff=markdown
 
-# Exclude development, CI, and internal docs from the packaged release tarball.
+# Exclude tests, CI config, and CONTRIBUTING.md from the packaged tarball.
+# docs/ ships with the module.
 /tests              export-ignore
 /modules/*/tests    export-ignore
 /.gitattributes     export-ignore

@@ -17,7 +17,7 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/Wilkes-Liberty/menu_autopilot/issues",
+        "issues": "https://www.drupal.org/project/issues/menu_autopilot",
         "source": "https://github.com/Wilkes-Liberty/menu_autopilot"
     },
     "require": {
