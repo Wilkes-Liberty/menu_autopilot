@@ -6,6 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-07
+
+### Changed
+- Child sort keys share one allow-list on `NavStatusReporter`. An unknown site default or parent-link sort is stored and honored as Title (A→Z). The settings screen reads those labels from the reporter instead of constructing the parent-link form.
+
+### Docs
+- Composer `support.issues` and the README source section now point at the Drupal.org issue queue for module bugs. Pull requests stay on GitHub.
+
 ## [1.5.2] - 2026-11-06
 
 ### Changed
