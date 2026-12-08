@@ -543,38 +543,11 @@ final class NavSyncManager implements DestructableInterface {
       return TRUE;
     }
     // Otherwise, the node may newly match this parent's source.
-    return $this->nodeMatchesSource($node, $this->statusReporter->getSource($parent));
-  }
-
-  /**
-   * Whether a node belongs to a source descriptor's result set.
-   */
-  private function nodeMatchesSource(NodeInterface $node, array $source): bool {
-    // Keep membership aligned with NavSourceResolver. Do not call
-    // resolve(): that applies limit and published filters this check
-    // does not.
-    return match ($source['type'] ?? 'none') {
-      'manual' => in_array((int) $node->id(), array_map('intval', $source['nodes'] ?? []), TRUE),
-      'bundle' => $node->bundle() === ($source['bundle'] ?? NULL),
-      'term' => $this->nodeReferencesTerm($node, (string) ($source['reference_field'] ?? ''), (int) ($source['term'] ?? 0))
-        && (empty($source['bundle']) || $node->bundle() === $source['bundle']),
-      default => FALSE,
-    };
-  }
-
-  /**
-   * Whether a node's reference field points at a given term.
-   */
-  private function nodeReferencesTerm(NodeInterface $node, string $field, int $term): bool {
-    if ($field === '' || $term === 0 || !$node->hasField($field)) {
-      return FALSE;
-    }
-    foreach ($node->get($field) as $item) {
-      if ((int) ($item->target_id ?? 0) === $term) {
-        return TRUE;
-      }
-    }
-    return FALSE;
+    // matches(), not resolve(): unpublished and over-limit still belong.
+    return $this->resolver->matches(
+      $node,
+      $this->statusReporter->getSource($parent),
+    );
   }
 
   /**

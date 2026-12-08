@@ -16,10 +16,11 @@ use Drupal\taxonomy\Entity\Vocabulary;
 /**
  * Shared solution-type / Platform-term fixture for kernel tests.
  *
- * NavSyncManagerTest, NavStatusReporterTest, and
- * MenuAutopilotFormAndInstallTest all build the same bundle, vocabulary,
- * term, and reference field. Keeping that in one place stops a fourth
- * copy the next time a case moves between those classes.
+ * NavSyncManagerTest, NavStatusReporterTest,
+ * MenuAutopilotFormAndInstallTest, and NavSourceResolverTest all build
+ * the same bundle, vocabulary, term, and reference field. Keeping that
+ * in one place stops another copy the next time a case moves between
+ * those classes.
  * DisabledBySaveChildTest stays out: it uses a page bundle and a
  * different module list on purpose.
  *
