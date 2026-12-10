@@ -6,6 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-12-10
+
+### Changed
+- Source membership lives on `NavSourceResolver::matches()`. The sync manager asks whether a node belongs; it no longer copies the type, term, bundle, and manual rules. Unpublished nodes still match. Limit still applies only to `resolve()`.
+
+### Docs
+- CI comments describe Drupal 12.0.0 as GA. The GitHub matrix names Tool API, not MCP Sentinel, as the Drupal 12 blocker.
+
 ## [1.5.3] - 2026-12-07
 
 ### Changed
