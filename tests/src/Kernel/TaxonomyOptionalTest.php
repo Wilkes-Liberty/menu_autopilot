@@ -154,15 +154,24 @@ final class TaxonomyOptionalTest extends KernelTestBase {
   }
 
   /**
-   * A term source resolves to no nodes when Taxonomy is not installed.
+   * A leftover term source is empty, and matches() is false, without Taxonomy.
    */
   public function testTermSourceResolvesEmptyWithoutTaxonomy(): void {
-    $ids = $this->container->get('menu_autopilot.source_resolver')->resolve([
+    $node = Node::create([
+      'type' => 'page',
+      'title' => 'Leftover',
+      'status' => 1,
+    ]);
+    $node->save();
+    $source = [
       'type' => 'term',
       'term' => 1,
       'reference_field' => 'field_solution_type',
-    ]);
-    $this->assertSame([], $ids);
+    ];
+    /** @var \Drupal\menu_autopilot\NavSourceResolver $resolver */
+    $resolver = $this->container->get('menu_autopilot.source_resolver');
+    $this->assertSame([], $resolver->resolve($source));
+    $this->assertFalse($resolver->matches($node, $source));
   }
 
   /**
