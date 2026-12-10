@@ -137,8 +137,6 @@ final class NavSourceResolver {
    * (title_asc).
    */
   private function applySort(QueryInterface $query, string $sort): void {
-    // Honor only SORT_KEYS. Preserve is title ASC for the query; weights
-    // stay with the sync manager.
     $sort = in_array($sort, NavStatusReporter::SORT_KEYS, TRUE)
       ? $sort
       : 'title_asc';

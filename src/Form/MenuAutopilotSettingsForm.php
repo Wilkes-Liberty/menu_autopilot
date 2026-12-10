@@ -23,7 +23,6 @@ final class MenuAutopilotSettingsForm extends ConfigFormBase {
     TypedConfigManagerInterface $typed_config_manager,
     protected EntityTypeManagerInterface $entityTypeManager,
     protected NavSyncManager $syncManager,
-    // Sort keys and labels live on the reporter, not the parent-link form.
     protected NavStatusReporter $statusReporter,
   ) {
     parent::__construct($config_factory, $typed_config_manager);
