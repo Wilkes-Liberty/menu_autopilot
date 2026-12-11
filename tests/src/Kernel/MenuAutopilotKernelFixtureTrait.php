@@ -39,8 +39,8 @@ trait MenuAutopilotKernelFixtureTrait {
   protected function setUp(): void {
     parent::setUp();
 
-    // The three kernel classes all save solution nodes and menu links, so
-    // they share this schema set. path_alias is unused by two of them and
+    // The four kernel classes all save solution nodes and menu links, so
+    // they share this schema set. path_alias is unused by three of them and
     // stays so the fixture does not drift from what they installed before.
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');

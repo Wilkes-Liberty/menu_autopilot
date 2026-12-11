@@ -118,7 +118,7 @@ function menu_autopilot_entity_field_access(string $operation, FieldDefinitionIn
  * @return \Drupal\Core\Field\BaseFieldDefinition
  *   The field definition.
  */
-function _menu_autopilot_base_field() {
+function _menu_autopilot_base_field(): BaseFieldDefinition {
   return BaseFieldDefinition::create('map')
     ->setLabel(t('Menu Autopilot'))
     ->setDescription(t('Dynamic-children source descriptor (on parents) and managed-child metadata (on generated links).'))
@@ -136,7 +136,7 @@ function _menu_autopilot_base_field() {
  * @return \Drupal\Core\Field\BaseFieldDefinition
  *   The field definition.
  */
-function _menu_autopilot_dynamic_field() {
+function _menu_autopilot_dynamic_field(): BaseFieldDefinition {
   return BaseFieldDefinition::create('boolean')
     ->setLabel(t('Menu Autopilot dynamic parent'))
     ->setDescription(t('Queryable flag for parents with a non-none Autopilot source. The map field remains the descriptor.'))
