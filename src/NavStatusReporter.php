@@ -449,7 +449,6 @@ final class NavStatusReporter {
    */
   public function existingChildrenPolicy(array $source): string {
     $value = (string) ($source['existing_children'] ?? 'adopt');
-    // Only these four policies are stored or honored. Anything else is adopt.
     return in_array($value, ['adopt', 'adopt_prune', 'add', 'replace'], TRUE)
       ? $value
       : 'adopt';
@@ -471,7 +470,6 @@ final class NavStatusReporter {
    */
   public function sortKey(array $source): string {
     $value = (string) ($source['sort'] ?? 'title_asc');
-    // Only these five keys are stored or honored. Anything else is title_asc.
     return in_array($value, self::SORT_KEYS, TRUE) ? $value : 'title_asc';
   }
 
