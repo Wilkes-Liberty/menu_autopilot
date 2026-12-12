@@ -85,7 +85,6 @@ final class MenuAutopilotSettingsForm extends ConfigFormBase {
       '#type' => 'select',
       '#title' => $this->t('Default sort'),
       '#description' => $this->t('“Keep current order” leaves weights alone so editors can drag children on the menu overview. The other options rewrite weights on every sync.'),
-      // Same allow-list the parent-link form and resolver honor.
       '#options' => $this->statusReporter->sortOptions(),
       '#default_value' => $this->statusReporter->sortKey([
         'sort' => (string) ($config->get('default_sort') ?: 'title_asc'),
@@ -109,8 +108,7 @@ final class MenuAutopilotSettingsForm extends ConfigFormBase {
     $managed = array_values(array_filter($form_state->getValue('managed_menus')));
     $this->config('menu_autopilot.settings')
       ->set('managed_menus', $managed)
-      // Unknown submitted keys become title_asc. The select only
-      // offers the allow-list.
+      // Unknown submitted keys become title_asc.
       ->set('default_sort', $this->statusReporter->sortKey([
         'sort' => (string) $form_state->getValue('default_sort'),
       ]))

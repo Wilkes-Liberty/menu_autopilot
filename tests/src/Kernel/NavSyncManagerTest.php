@@ -824,12 +824,13 @@ final class NavSyncManagerTest extends KernelTestBase {
 
   /**
    * Whether a link is flagged as a Menu Autopilot-managed child.
+   *
+   * Kept as a named method so tests can pass it to array_filter.
    */
   private function isManagedLink(MenuLinkContentInterface $link): bool {
-    if ($link->get('menu_autopilot')->isEmpty()) {
-      return FALSE;
-    }
-    return !empty($link->get('menu_autopilot')->first()->getValue()['managed']);
+    return $this->container
+      ->get('menu_autopilot.status_reporter')
+      ->isManaged($link);
   }
 
 }

@@ -692,7 +692,10 @@ final class MenuAutopilotToolsKernelTest extends KernelTestBase {
       ->execute();
     $storage->resetCache($ids);
     foreach ($storage->loadMultiple($ids) as $link) {
-      $data = $link->get('menu_autopilot')->isEmpty() ? [] : $link->get('menu_autopilot')->first()->getValue();
+      // Empty-field and non-array maps are [].
+      $data = $this->container
+        ->get('menu_autopilot.status_reporter')
+        ->getData($link);
       if (!empty($data['managed']) && (int) $data['node'] === (int) $node->id()) {
         return $link;
       }
