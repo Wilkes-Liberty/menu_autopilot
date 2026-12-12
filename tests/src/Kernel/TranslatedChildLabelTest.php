@@ -338,20 +338,22 @@ final class TranslatedChildLabelTest extends KernelTestBase {
   }
 
   /**
-   * Whether the link is an automatic child.
+   * Whether the link is an automatic child, via the reporter.
    */
   private function isManaged(MenuLinkContentInterface $link): bool {
-    if ($link->get('menu_autopilot')->isEmpty()) {
-      return FALSE;
-    }
-    return !empty($link->get('menu_autopilot')->first()->getValue()['managed']);
+    return $this->container
+      ->get('menu_autopilot.status_reporter')
+      ->isManaged($link);
   }
 
   /**
-   * The node id stored on a managed link.
+   * The node id stored on a managed link, via the reporter.
    */
   private function nodeId(MenuLinkContentInterface $link): int {
-    return (int) ($link->get('menu_autopilot')->first()->getValue()['node'] ?? 0);
+    $data = $this->container
+      ->get('menu_autopilot.status_reporter')
+      ->getData($link);
+    return (int) ($data['node'] ?? 0);
   }
 
 }

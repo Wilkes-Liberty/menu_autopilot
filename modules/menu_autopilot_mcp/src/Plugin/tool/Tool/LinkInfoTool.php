@@ -45,9 +45,7 @@ final class LinkInfoTool extends MenuAutopilotToolBase {
   /**
    * Status reporter.
    *
-   * Reads go through this service: getData(), isManaged(), getSource(),
-   * and isUnavailableTermSource(). The tool does not inject ModuleHandler
-   * to redo those checks.
+   * The tool does not inject ModuleHandler to redo those checks.
    */
   protected NavStatusReporter $statusReporter;
 
@@ -174,7 +172,7 @@ final class LinkInfoTool extends MenuAutopilotToolBase {
    * What an edit to a dynamic parent does.
    */
   private function dynamicParentEffect(array $source, string $policy, bool $menu_is_managed): string {
-    // Leftover term sources do not sync; the reporter owns that check.
+    // Leftover term sources do not sync.
     if ($this->statusReporter->isUnavailableTermSource($source)) {
       return 'This parent has a taxonomy term source and Taxonomy is not installed, so no sync runs and its children are left alone.';
     }

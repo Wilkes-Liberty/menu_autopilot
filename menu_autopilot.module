@@ -154,7 +154,7 @@ function menu_autopilot_entity_presave(EntityInterface $entity): void {
     return;
   }
   if ($entity->hasField('menu_autopilot_dynamic')) {
-    // The reporter owns the map read; empty or non-array maps are [].
+    // Empty or non-array maps are [].
     $data = \Drupal::service('menu_autopilot.status_reporter')->getData($entity);
     $dynamic = empty($data['managed']) && (($data['source']['type'] ?? 'none') !== 'none');
     $entity->set('menu_autopilot_dynamic', $dynamic);
@@ -287,7 +287,7 @@ function _menu_autopilot_node_form_after_build(array $form, FormStateInterface $
   if (!$link instanceof MenuLinkContentInterface) {
     return $form;
   }
-  // Owned children hide menu_ui's widget. The reporter owns the map read.
+  // Owned children hide menu_ui's widget.
   $data = \Drupal::service('menu_autopilot.status_reporter')->getData($link);
   if (empty($data['managed'])) {
     return $form;

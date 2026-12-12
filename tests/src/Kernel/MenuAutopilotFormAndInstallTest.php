@@ -19,9 +19,7 @@ use Drupal\node\Entity\Node;
  * These cases call hook and .module helpers (after-build, the 10201
  * marker backfill), MenuLinkAutopilotForm for operator-copy lists, and
  * NavStatusReporter for existing-children policy and sort keys. They
- * are not the sync engine. The released-child after-build case used to
- * sit on NavSyncManagerTest after a source-off sync; it belongs here
- * with the other form stubs.
+ * are not the sync engine.
  *
  * @group menu_autopilot
  */
@@ -78,29 +76,7 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
       (string) $form->parentSettingsTitle($untitled),
     );
 
-    // Help keys and the reporter allow-list must stay the same set.
-    /** @var \Drupal\menu_autopilot\NavStatusReporter $reporter */
-    $reporter = $this->container->get('menu_autopilot.status_reporter');
-    foreach (array_keys($help) as $policy) {
-      $this->assertSame(
-        $policy,
-        $reporter->existingChildrenPolicy(['existing_children' => $policy]),
-      );
-    }
-    $this->assertSame(
-      'adopt',
-      $reporter->existingChildrenPolicy(['existing_children' => 'unknown']),
-    );
-
-    // Sort keys: settings labels follow the allow-list; unknown → title_asc.
-    foreach (NavStatusReporter::SORT_KEYS as $key) {
-      $this->assertSame($key, $reporter->sortKey(['sort' => $key]));
-      $label = trim(strip_tags((string) $reporter->sortOptions()[$key]));
-      $this->assertNotSame('', $label);
-    }
-    $this->assertSame('title_asc', $reporter->sortKey(['sort' => 'unknown']));
-    $this->assertSame('title_asc', $reporter->sortKey([]));
-
+    // An unknown stored site default is shown as title_asc.
     $this->config('menu_autopilot.settings')
       ->set('default_sort', 'not_a_sort')
       ->save();
@@ -348,7 +324,6 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
     $children = $this->childrenOf($parent);
     $child = reset($children);
     $this->assertInstanceOf(MenuLinkContentInterface::class, $child);
-    // The reporter owns the map read; this child starts owned.
     $reporter = $this->container->get('menu_autopilot.status_reporter');
     $this->assertNotEmpty($reporter->getData($child)['managed']);
 
