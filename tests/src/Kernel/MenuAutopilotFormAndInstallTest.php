@@ -93,6 +93,31 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
   }
 
   /**
+   * Settings checkboxes follow managedMenus() for a missing key and [].
+   *
+   * A missing key is main. An explicit empty list is no menus. The
+   * checkboxes must not treat missing as [] or a save would stop
+   * managing main.
+   */
+  public function testSettingsFormManagedMenusFollowsReporterDefault(): void {
+    /** @var \Drupal\menu_autopilot\NavStatusReporter $reporter */
+    $reporter = $this->container->get('menu_autopilot.status_reporter');
+    $form_builder = $this->container->get('form_builder');
+
+    // Install config is ['main']. Drop the key so this is the missing
+    // path, not a successful read of the default file.
+    $this->config('menu_autopilot.settings')->clear('managed_menus')->save();
+    $form = $form_builder->getForm(MenuAutopilotSettingsForm::class);
+    $this->assertSame(['main'], $reporter->managedMenus());
+    $this->assertSame(['main'], $form['managed_menus']['#default_value']);
+
+    $this->config('menu_autopilot.settings')->set('managed_menus', [])->save();
+    $form = $form_builder->getForm(MenuAutopilotSettingsForm::class);
+    $this->assertSame([], $reporter->managedMenus());
+    $this->assertSame([], $form['managed_menus']['#default_value']);
+  }
+
+  /**
    * Parent-link save maps an unknown sort through the same allow-list.
    */
   public function testBuildLinkUnknownSortBecomesTitleAsc(): void {

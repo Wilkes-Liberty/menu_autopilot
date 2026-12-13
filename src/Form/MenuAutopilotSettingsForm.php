@@ -72,7 +72,10 @@ final class MenuAutopilotSettingsForm extends ConfigFormBase {
       '#title' => $this->t('Managed menus'),
       '#description' => $this->t('The menus whose dynamic parents stay in sync when nodes change or when the rebuild command runs. The Menu Autopilot section is offered on any link that is not an automatic child. Saving that parent syncs its children even if its menu is not listed here.'),
       '#options' => $menus,
-      '#default_value' => $config->get('managed_menus') ?? [],
+      // Missing key is main (the install default). An explicit empty list
+      // is no menus. Both come from managedMenus(); ?? [] would paint the
+      // boxes empty and a save would write [] and stop managing main.
+      '#default_value' => $this->statusReporter->managedMenus(),
     ];
 
     $form['defaults'] = [

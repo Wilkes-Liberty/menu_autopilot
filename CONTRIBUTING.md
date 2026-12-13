@@ -39,8 +39,9 @@ duplicate it as a second GitHub issue.
 This module targets Drupal 10.6+/11.3+/12 and PHP 8.1+. Please run the same checks CI runs:
 
 ```bash
-# Drupal coding standards
-phpcs --standard=Drupal,DrupalPractice /path/to/menu_autopilot
+# Drupal coding standards (from the module root; phpcs.xml.dist is
+# Drupal+DrupalPractice plus this module's extensions and excludes)
+phpcs --standard=phpcs.xml.dist -p
 
 # Static analysis (phpstan.neon.dist includes the MCP tools; phpstan.neon
 # is the Drupal.org file that skips them because those jobs lack the classes)
