@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\menu_autopilot\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\menu_autopilot\Form\MenuAutopilotSettingsForm;
 use Drupal\menu_autopilot\NavStatusReporter;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
 use Drupal\menu_link_content\MenuLinkContentInterface;
@@ -40,17 +41,27 @@ final class NavStatusReporterTest extends KernelTestBase {
    * An explicit empty managed_menus list means no menus, not main.
    *
    * Only a missing value uses the install default. Saving [] (unchecking
-   * every menu) must not fall back to main.
+   * every menu) must not fall back to main. The settings form uses the
+   * same helper so a missing key does not render empty and then write [].
    *
    * @covers ::managedMenus
    */
   public function testEmptyManagedMenusMeansNoMenus(): void {
     /** @var \Drupal\menu_autopilot\NavStatusReporter $reporter */
     $reporter = $this->container->get('menu_autopilot.status_reporter');
+    $form_builder = $this->container->get('form_builder');
+
+    // Install config is ['main']. Drop the key so this is the missing
+    // path, not a successful read of the default file.
+    $this->config('menu_autopilot.settings')->clear('managed_menus')->save();
     $this->assertSame(['main'], $reporter->managedMenus(), 'A missing value uses the install default.');
+    $form = $form_builder->getForm(MenuAutopilotSettingsForm::class);
+    $this->assertSame(['main'], $form['managed_menus']['#default_value']);
 
     $this->config('menu_autopilot.settings')->set('managed_menus', [])->save();
     $this->assertSame([], $reporter->managedMenus());
+    $form = $form_builder->getForm(MenuAutopilotSettingsForm::class);
+    $this->assertSame([], $form['managed_menus']['#default_value']);
   }
 
   /**

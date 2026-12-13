@@ -15,7 +15,8 @@
  * internal `menu_autopilot` map base field on menu_link_content (see
  * menu_autopilot.install). A boolean `menu_autopilot_dynamic` marker indexes
  * parents with a non-none source so discovery does not hydrate every link.
- * The heavy lifting lives in NavSourceResolver and NavSyncManager.
+ * Status reads go through NavStatusReporter. The heavy lifting lives in
+ * NavSourceResolver and NavSyncManager.
  */
 
 use Drupal\Core\Access\AccessResult;

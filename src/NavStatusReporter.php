@@ -457,9 +457,9 @@ final class NavStatusReporter {
   /**
    * How children under a parent are ordered during sync.
    *
-   * This is the allow-list. Form submit, config, and the resolver all
-   * come through here so an unknown stored or submitted value becomes
-   * title_asc.
+   * This is the allow-list. Forms and config use sortKey() so an
+   * unknown stored or submitted value becomes title_asc. The resolver
+   * uses SORT_KEYS in applySort().
    *
    * @param array $source
    *   The parent source descriptor, or any array with sort.
