@@ -6,6 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.5] - 2026-12-17
+
+### Changed
+- The normalize-URIs MCP input is a Tool API list definition because Tool API 1.0.0-rc1 dropped InputDefinition `$multiple`. CI comments treat GitLab previous-minor as 11.4 and name rc1 as the Drupal 12 matrix blocker. The 10.6 and 11.3 floors stay claimed.
+
+### Fixed
+- The settings form uses `managedMenus()` for its checkboxes. A missing `managed_menus` key still shows `main` (the install default) instead of empty boxes that would write `[]` on save. An explicit empty list still means no menus.
+
 ## [1.5.4] - 2026-12-10
 
 ### Changed
