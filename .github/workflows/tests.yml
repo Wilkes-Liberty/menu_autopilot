@@ -135,13 +135,10 @@ jobs:
           # ended 2026-12-11, and Composer 2.9+ refuses the pin during require
           # even when COMPOSER_NO_AUDIT is set. Lift advisory blocking only
           # for this declared floor. Supported minors keep the block.
-          # MCP Sentinel 3.8.3 declares Drupal ^11.4, so this floor stays on
-          # 3.8.2, the last release that still declares ^11.3.
+          # The sentinel pin stays ^2.22 on every leg. That range is 2.x;
+          # 3.8.2 denies these governed-tool tests.
           if [ "${DRUPAL_CONSTRAINT}" = "~11.3.0" ]; then
             composer config policy.advisories.block false
-            sentinel_constraint="3.8.2"
-          else
-            sentinel_constraint="^2.22"
           fi
           retry composer require -W --no-interaction --no-progress \
             "drupal/menu_autopilot:*@dev"
@@ -150,7 +147,7 @@ jobs:
           # them, and its tests never enable them. Tool API is at 1.0.0-rc1; the
           # ^1.0.0-beta8 pin admits that pre-release for this package alone.
           retry composer require -W --no-interaction --no-progress \
-            "drupal/mcp_sentinel:${sentinel_constraint}" \
+            "drupal/mcp_sentinel:^2.22" \
             "drupal/tool:^1.0.0-beta8"
           retry composer require -W --dev --no-interaction --no-progress \
             "drupal/core-dev:${DRUPAL_CONSTRAINT}" \
