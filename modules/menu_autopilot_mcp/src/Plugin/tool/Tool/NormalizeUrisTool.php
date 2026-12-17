@@ -12,6 +12,7 @@ use Drupal\menu_link_content\MenuLinkContentInterface;
 use Drupal\tool\Attribute\Tool;
 use Drupal\tool\Tool\ToolOperation;
 use Drupal\tool\TypedData\InputDefinition;
+use Drupal\tool\TypedData\ListInputDefinition;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -23,16 +24,20 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
   description: new TranslatableMarkup('Rewrite menu links that target an editorial or internal node route, such as /node/12/latest, to the canonical entity:node/12 form, in the named menus. Each name must be one of the managed menus from menu_autopilot_status. Touches every matching link in those menus, managed or not. Safe to repeat: canonical links are left alone. Each change is read back from storage and reported with `applied`. `applied` is false when the save did not reach the live link, for example when a governance rule turned it into a pending revision. `completed` is false when a save was refused part way: `failed_menu` names the menu that stopped, links in it may already be changed, and later menus were not started. Lists at most 100 changes.'),
   operation: ToolOperation::Write,
   input_definitions: [
-    'menus' => new InputDefinition(
-      data_type: 'string',
+    'menus' => new ListInputDefinition(
       label: new TranslatableMarkup('Menus'),
       description: new TranslatableMarkup('One to ten menu machine names. Each must be a managed menu.'),
       required: TRUE,
-      multiple: TRUE,
-      // Tool API applies an input's constraints to each item of a multiple
-      // input, so this checks every name. A Count constraint would be handed
-      // a string and reject every value. run() enforces the list size.
-      constraints: ['Regex' => ['pattern' => '/^[a-z0-9_-]{1,32}$/D']],
+      // Tool API 1.0.0-rc1 dropped InputDefinition::$multiple. The Regex
+      // belongs on each name; a Count on the item would be handed a string
+      // and reject every value. run() enforces the list size.
+      item_definition: new InputDefinition(
+        data_type: 'string',
+        label: new TranslatableMarkup('Menu'),
+        description: new TranslatableMarkup('A managed menu machine name.'),
+        required: TRUE,
+        constraints: ['Regex' => ['pattern' => '/^[a-z0-9_-]{1,32}$/D']],
+      ),
     ),
   ],
 )]

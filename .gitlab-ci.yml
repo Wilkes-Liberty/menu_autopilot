@@ -21,7 +21,9 @@ variables:
   # OPT_IN_* surfaces the job; _AUTORUN_* ('all') makes it run automatically
   # instead of staying manual.
   # PREVIOUS_MAJOR = newest 10.x satisfying core_version_requirement (10.6, D10 floor);
-  # PREVIOUS_MINOR = prior minor of the current major (11.3, D11 floor).
+  # PREVIOUS_MINOR = prior minor of the current major (11.4). Current is 11.5
+  # (~11.0). The claimed D11 floor is 11.3, pinned on GitHub (~11.3.0). Drupal
+  # 10 and 11.3 went EOL 11 Dec 2026.
   OPT_IN_TEST_PREVIOUS_MAJOR: '1'
   OPT_IN_TEST_PREVIOUS_MINOR: '1'
   _AUTORUN_PREVIOUS_MAJOR: 'all'
@@ -30,7 +32,8 @@ variables:
   # Drupal 12.0.0 is GA (shipped 7 Dec 2026). Next-major stays manual: a
   # pipeline that goes red on upstream churn teaches nothing and trains
   # people to ignore the badge. Run it before tagging, and drop `^12` from
-  # the constraint if it stops passing. The 10.6 and 11.3 floors stay autorun.
+  # the constraint if it stops passing. Previous-major (10.6) and
+  # previous-minor (11.4) stay autorun.
   OPT_IN_TEST_NEXT_MAJOR: '1'
   # Forward-compat signal on the upcoming minor, available on demand (manual).
   OPT_IN_TEST_NEXT_MINOR: '1'
