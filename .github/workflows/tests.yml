@@ -38,7 +38,7 @@ jobs:
           # Every floor gets a leg, because a claim CI does not exercise is not
           # a claim — it is a promise nobody checked. Drupal 12.0.0 is GA
           # (shipped 7 Dec 2026). Next-major stays manual. Tool API
-          # (1.0.0-beta12, still ^10.5 || ^11) is the MCP blocker, so this
+          # (1.0.0-rc1, still ^10.5 || ^11) is the MCP blocker, so this
           # matrix does not build a 12.x site. The ^12 half is the GitLab
           # next-major opt-in (manual) plus CoreVersionRequirementTest.
           #
@@ -136,8 +136,8 @@ jobs:
           # Tool API and MCP Sentinel are needed only by the optional
           # menu_autopilot_mcp submodule. The base module does not depend on
           # them, and its tests never enable them. Both support ^10.6 || ^11.3,
-          # so every leg installs them. Tool API has beta releases only; the
-          # suffix admits beta for that package alone.
+          # so every leg installs them. Tool API is at 1.0.0-rc1; the
+          # ^1.0.0-beta8 pin admits that pre-release for this package alone.
           retry composer require -W --no-interaction --no-progress \
             "drupal/mcp_sentinel:^2.22" \
             "drupal/tool:^1.0.0-beta8"
