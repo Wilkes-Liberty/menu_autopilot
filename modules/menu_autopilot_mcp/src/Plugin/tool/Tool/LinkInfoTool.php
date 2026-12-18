@@ -44,8 +44,6 @@ final class LinkInfoTool extends MenuAutopilotToolBase {
 
   /**
    * Status reporter.
-   *
-   * The tool does not inject ModuleHandler to redo those checks.
    */
   protected NavStatusReporter $statusReporter;
 

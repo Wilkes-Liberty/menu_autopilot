@@ -483,8 +483,7 @@ final class NavStatusReporter {
    *   Labels keyed by sort id, in SORT_KEYS order.
    */
   public function sortOptions(): array {
-    // Keys must stay the same set and order as SORT_KEYS. The settings
-    // form test compares #options to that constant.
+    // Keys must stay the same set and order as SORT_KEYS.
     return [
       'title_asc' => new TranslatableMarkup('Title (A→Z)'),
       'title_desc' => new TranslatableMarkup('Title (Z→A)'),

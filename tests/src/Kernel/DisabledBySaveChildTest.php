@@ -615,7 +615,7 @@ final class DisabledBySaveChildTest extends KernelTestBase implements LoggerInte
   }
 
   /**
-   * The stored Autopilot map on a link, via the reporter.
+   * The stored Autopilot map on a link.
    */
   private function dataOf(MenuLinkContentInterface $link): array {
     return $this->statusReporter()->getData($link);
