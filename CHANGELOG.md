@@ -8,9 +8,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.5.6] - 2026-12-18
 
-### Docs
-- Drop leftover reporter peel comments. Sync behavior is unchanged.
-
 ### Tests
 - The Drupal 11.3 CI leg turns Composer advisory blocking off so 11.3.23, the last release of that minor, can install. Supported minors still block advisories. The MCP Sentinel pin stays ^2.22 on that leg.
 
