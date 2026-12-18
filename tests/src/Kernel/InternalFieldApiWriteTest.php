@@ -353,7 +353,7 @@ final class InternalFieldApiWriteTest extends KernelTestBase {
   }
 
   /**
-   * The stored Autopilot map on a link, via the reporter.
+   * The stored Autopilot map on a link.
    *
    * @param \Drupal\menu_link_content\MenuLinkContentInterface $link
    *   The menu link.

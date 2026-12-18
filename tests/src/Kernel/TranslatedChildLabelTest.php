@@ -338,7 +338,7 @@ final class TranslatedChildLabelTest extends KernelTestBase {
   }
 
   /**
-   * Whether the link is an automatic child, via the reporter.
+   * Whether the link is an automatic child.
    */
   private function isManaged(MenuLinkContentInterface $link): bool {
     return $this->container
@@ -347,7 +347,7 @@ final class TranslatedChildLabelTest extends KernelTestBase {
   }
 
   /**
-   * The node id stored on a managed link, via the reporter.
+   * The node id stored on a managed link.
    */
   private function nodeId(MenuLinkContentInterface $link): int {
     $data = $this->container
