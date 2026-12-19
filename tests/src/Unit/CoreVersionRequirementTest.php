@@ -14,7 +14,9 @@ use Symfony\Component\Yaml\Yaml;
  * The claim was narrowed from ^10.3 || ^11 to ^10.6 || ^11.3, with CI that
  * actually runs those floors. Adding || ^12 must not quietly reopen 10.5
  * or 11.2, and the optional MCP submodule must not claim 12 until its
- * dependencies do.
+ * dependencies do. The tools submodule also requires Tool API 1.0.0-rc1:
+ * NormalizeUrisTool uses ListInputDefinition after rc1 dropped
+ * InputDefinition::$multiple.
  *
  * @group menu_autopilot
  */
@@ -40,6 +42,29 @@ final class CoreVersionRequirementTest extends TestCase {
   }
 
   /**
+   * MCP tools need Tool API 1.0.0-rc1; beta8 cannot load ListInputDefinition.
+   */
+  public function testMcpSubmoduleRequiresToolApiRc1(): void {
+    $expected = '>=1.0.0-rc1';
+    $dependencies = $this->infoDependencies(
+      'modules/menu_autopilot_mcp/menu_autopilot_mcp.info.yml',
+    );
+    $this->assertContains('tool:tool (' . $expected . ')', $dependencies);
+
+    // Composer suggest is documentation, not a solver constraint, but it
+    // must not still advertise the beta8 floor the tools already outgrew.
+    $suggest = $this->composerSuggest('drupal/tool');
+    $this->assertStringContainsString('^1.0.0-rc1', $suggest);
+    $this->assertStringNotContainsString('beta8', $suggest);
+
+    // beta12 is the last 1.0.0 beta; it still has InputDefinition::$multiple.
+    $this->assertFalse(Semver::satisfies('1.0.0-beta8', $expected));
+    $this->assertFalse(Semver::satisfies('1.0.0-beta12', $expected));
+    $this->assertTrue(Semver::satisfies('1.0.0-rc1', $expected));
+    $this->assertTrue(Semver::satisfies('1.0.0', $expected));
+  }
+
+  /**
    * Supported floors and Drupal 12 satisfy the constraint; prior minors do not.
    */
   public function testConstraintKeepsFloorsAndIncludesDrupal12(): void {
@@ -56,25 +81,65 @@ final class CoreVersionRequirementTest extends TestCase {
    * Reads core_version_requirement from an info.yml under the module root.
    */
   private function infoRequirement(string $relative): string {
-    $path = $this->moduleRoot() . '/' . $relative;
-    $this->assertFileExists($path);
-    $info = Yaml::parseFile($path);
-    $this->assertIsArray($info);
+    $info = $this->infoFile($relative);
     $this->assertArrayHasKey('core_version_requirement', $info);
     $this->assertIsString($info['core_version_requirement']);
     return $info['core_version_requirement'];
   }
 
   /**
+   * Reads dependencies from an info.yml under the module root.
+   */
+  private function infoDependencies(string $relative): array {
+    $info = $this->infoFile($relative);
+    $raw = $info['dependencies'] ?? NULL;
+    $this->assertIsArray($raw);
+    $dependencies = [];
+    foreach ($raw as $dependency) {
+      $this->assertIsString($dependency);
+      $dependencies[] = $dependency;
+    }
+    return $dependencies;
+  }
+
+  /**
+   * Parses an info.yml under the module root.
+   */
+  private function infoFile(string $relative): array {
+    $path = $this->moduleRoot() . '/' . $relative;
+    $this->assertFileExists($path);
+    $info = Yaml::parseFile($path);
+    $this->assertIsArray($info);
+    return $info;
+  }
+
+  /**
    * Reads the drupal/core Composer constraint.
    */
   private function composerCoreConstraint(): string {
+    $composer = $this->composerJson();
+    $this->assertIsString($composer['require']['drupal/core'] ?? NULL);
+    return $composer['require']['drupal/core'];
+  }
+
+  /**
+   * Reads a composer.json suggest description.
+   */
+  private function composerSuggest(string $package): string {
+    $composer = $this->composerJson();
+    $this->assertIsString($composer['suggest'][$package] ?? NULL);
+    return $composer['suggest'][$package];
+  }
+
+  /**
+   * Parses the module composer.json.
+   */
+  private function composerJson(): array {
     $path = $this->composerJsonPath();
     $this->assertFileExists($path);
     $composer = json_decode((string) file_get_contents($path), TRUE);
     $this->assertIsArray($composer);
-    $this->assertIsString($composer['require']['drupal/core'] ?? NULL);
-    return $composer['require']['drupal/core'];
+    return $composer;
   }
 
   /**

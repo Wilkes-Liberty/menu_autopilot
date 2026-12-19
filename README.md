@@ -121,7 +121,7 @@ out. An API client cannot tell an automatic child from a curated link, and an
 edit to an automatic child is overwritten by the next sync. The optional
 `menu_autopilot_mcp` submodule answers that before the client writes.
 
-It needs [Tool API](https://www.drupal.org/project/tool) 1.0.0-beta8 or later
+It needs [Tool API](https://www.drupal.org/project/tool) 1.0.0-rc1 or later
 and [MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) 2.22 or later.
 Menu Autopilot itself depends on neither. The submodule declares Drupal
 `^10.6 || ^11.3` only, because Tool API declares `^10.5 || ^11`. Every tool

@@ -27,6 +27,6 @@
     "suggest": {
         "drupal/token": "Adds the token browser UI and extra tokens for the child link title pattern.",
         "drupal/mcp_sentinel": "Required only by the Menu Autopilot MCP submodule (menu_autopilot_mcp): ^2.22.",
-        "drupal/tool": "Required only by the Menu Autopilot MCP submodule (menu_autopilot_mcp): ^1.0.0-beta8."
+        "drupal/tool": "Required only by the Menu Autopilot MCP submodule (menu_autopilot_mcp): ^1.0.0-rc1."
     }
 }
