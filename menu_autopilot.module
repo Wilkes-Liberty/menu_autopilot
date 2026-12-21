@@ -155,7 +155,6 @@ function menu_autopilot_entity_presave(EntityInterface $entity): void {
     return;
   }
   if ($entity->hasField('menu_autopilot_dynamic')) {
-    // Empty or non-array maps are [].
     $data = \Drupal::service('menu_autopilot.status_reporter')->getData($entity);
     $dynamic = empty($data['managed']) && (($data['source']['type'] ?? 'none') !== 'none');
     $entity->set('menu_autopilot_dynamic', $dynamic);

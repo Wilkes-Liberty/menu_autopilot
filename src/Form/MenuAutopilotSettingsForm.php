@@ -111,7 +111,6 @@ final class MenuAutopilotSettingsForm extends ConfigFormBase {
     $managed = array_values(array_filter($form_state->getValue('managed_menus')));
     $this->config('menu_autopilot.settings')
       ->set('managed_menus', $managed)
-      // Unknown submitted keys become title_asc.
       ->set('default_sort', $this->statusReporter->sortKey([
         'sort' => (string) $form_state->getValue('default_sort'),
       ]))

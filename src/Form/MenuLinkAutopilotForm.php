@@ -158,7 +158,6 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
         'add' => $this->t('Add missing children only'),
         'replace' => $this->t('Replace all children'),
       ],
-      // Unknown values become adopt.
       '#default_value' => $this->statusReporter->existingChildrenPolicy($source),
       '#attributes' => ['aria-describedby' => $existing_help_id],
       '#states' => ['visible' => $this->visibleIfSourceType(['term', 'bundle', 'manual'])],
@@ -357,7 +356,6 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
 
     $source = [
       'type' => $type,
-      // Unknown submitted values become adopt.
       'existing_children' => $this->statusReporter->existingChildrenPolicy([
         'existing_children' => $values['existing_children'] ?? 'adopt',
       ]),
@@ -365,7 +363,6 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
       'title_pattern' => trim((string) ($values['title_pattern'] ?? '')),
     ];
     if ($type === 'term' || $type === 'bundle') {
-      // Unknown submitted values become title_asc.
       $source['sort'] = $this->statusReporter->sortKey([
         'sort' => $values['sort'] ?? 'title_asc',
       ]);
