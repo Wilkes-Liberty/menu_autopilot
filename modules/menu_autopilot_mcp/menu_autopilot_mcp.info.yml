@@ -8,4 +8,5 @@ core_version_requirement: ^10.6 || ^11.3
 dependencies:
   - menu_autopilot:menu_autopilot
   - mcp_sentinel:mcp_sentinel (>=2.22.0)
-  - tool:tool (>=1.0.0-beta8)
+  # ListInputDefinition needs Tool API 1.0.0-rc1; beta8 cannot load the plugin.
+  - tool:tool (>=1.0.0-rc1)
