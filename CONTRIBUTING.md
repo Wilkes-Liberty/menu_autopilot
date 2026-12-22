@@ -36,7 +36,7 @@ duplicate it as a second GitHub issue.
 
 ## Coding standards & checks
 
-This module targets Drupal 10.6+/11.3+/12 and PHP 8.1+. Please run the same checks CI runs:
+This module targets Drupal 11.4+/12 and PHP 8.3+ (the Drupal 11 minimum). Please run the same checks CI runs:
 
 ```bash
 # Drupal coding standards (from the module root; phpcs.xml.dist is
