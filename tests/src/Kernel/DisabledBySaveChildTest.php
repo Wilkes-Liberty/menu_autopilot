@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormState;
 use Drupal\Core\Logger\RfcLoggerTrait;
 use Drupal\Core\Logger\RfcLogLevel;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\menu_autopilot\Form\MenuLinkAutopilotForm;
 use Drupal\menu_autopilot\NavStatusReporter;
 use Drupal\menu_autopilot\NavSyncManager;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
@@ -313,20 +314,21 @@ final class DisabledBySaveChildTest extends KernelTestBase implements LoggerInte
     $child = $this->onlyChildOf($parent);
 
     $form = $this->container->get('entity.form_builder')->getForm($child);
-    $this->assertContains('_menu_autopilot_managed_link_form_builder', $form['#entity_builders']);
+    $this->assertContains(MenuLinkAutopilotForm::class . ':managedLinkFormBuilder', $form['#entity_builders']);
     $this->assertStringContainsString('disabled', (string) $form['menu_autopilot_managed']['#markup']);
 
+    $builder = MenuLinkAutopilotForm::create($this->container);
     // Enabled checked: the editor wants it on, so a failed save keeps the flag.
     $checked = (new FormState())->setValue('enabled', ['value' => 1]);
     $child->set('enabled', TRUE);
     $form = [];
-    _menu_autopilot_managed_link_form_builder('menu_link_content', $child, $form, $checked);
+    $builder->managedLinkFormBuilder('menu_link_content', $child, $form, $checked);
     $this->assertTrue($this->dataOf($child)['disabled_by_save']);
 
     // Enabled unchecked: the editor chose disabled.
     $unchecked = (new FormState())->setValue('enabled', ['value' => 0]);
     $child->set('enabled', FALSE);
-    _menu_autopilot_managed_link_form_builder('menu_link_content', $child, $form, $unchecked);
+    $builder->managedLinkFormBuilder('menu_link_content', $child, $form, $unchecked);
     $data = $this->dataOf($child);
     $this->assertArrayNotHasKey('disabled_by_save', $data);
     $this->assertTrue($data['managed'], 'The rest of the map is kept.');

@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\menu_autopilot\Form\MenuAutopilotSettingsForm;
 use Drupal\menu_autopilot\Form\MenuLinkAutopilotForm;
+use Drupal\menu_autopilot\Hook\MenuAutopilotHooks;
 use Drupal\menu_autopilot\NavStatusReporter;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
 use Drupal\menu_link_content\MenuLinkContentInterface;
@@ -16,8 +17,8 @@ use Drupal\node\Entity\Node;
 /**
  * Covers node-form alter, install backfill, and operator-copy helpers.
  *
- * These cases call hook and .module helpers (after-build, the 10201
- * marker backfill), MenuLinkAutopilotForm for operator-copy lists, and
+ * These cases call MenuAutopilotHooks after-build, the 10201 marker
+ * backfill, MenuLinkAutopilotForm for operator-copy lists, and
  * NavStatusReporter for existing-children policy and sort keys. They
  * are not the sync engine.
  *
@@ -203,11 +204,11 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
         ],
       ],
     ];
-    $form = _menu_autopilot_node_form_after_build($form, new FormState());
+    $form = $this->hooks()->nodeFormAfterBuild($form, new FormState());
 
     $this->assertFalse($form['menu']['#access']);
     $this->assertSame(
-      ['_menu_autopilot_flush_queued_node_sync'],
+      [MenuAutopilotHooks::class . ':flushQueuedNodeSync'],
       $form['actions']['submit']['#submit'],
     );
     $this->assertNotContains($menu_ui_submit, $form['actions']['submit']['#submit']);
@@ -245,7 +246,7 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
       ],
     ];
     $form_state = new FormState();
-    $form = _menu_autopilot_node_form_after_build($form, $form_state);
+    $form = $this->hooks()->nodeFormAfterBuild($form, $form_state);
 
     $this->assertSame(['menu_autopilot_owned'], $form['menu_autopilot_owned']['#parents']);
     $this->assertSame(['menu_autopilot_owned'], $form['menu_autopilot_owned']['#array_parents']);
@@ -305,7 +306,7 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
         ],
       ],
     ];
-    $form = _menu_autopilot_node_form_after_build($form, $form_state);
+    $form = $this->hooks()->nodeFormAfterBuild($form, $form_state);
 
     $this->assertFalse($form['menu']['#access']);
     $this->assertSame(1, (int) $form_state->getValue(['menu', 'enabled']));
@@ -317,7 +318,7 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
       $form_state->getValue(['menu', 'menu_parent']),
     );
     $this->assertNotContains($menu_ui_submit, $form['actions']['submit']['#submit']);
-    $this->assertContains('_menu_autopilot_flush_queued_node_sync', $form['actions']['submit']['#submit']);
+    $this->assertContains(MenuAutopilotHooks::class . ':flushQueuedNodeSync', $form['actions']['submit']['#submit']);
 
     $this->enableModules(['menu_ui']);
     $node->setNewRevision();
@@ -371,7 +372,7 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
         ],
       ],
     ];
-    $form = _menu_autopilot_node_form_after_build($form, new FormState());
+    $form = $this->hooks()->nodeFormAfterBuild($form, new FormState());
     $this->assertArrayNotHasKey('menu_autopilot_owned', $form);
     $this->assertTrue(($form['menu']['#access'] ?? TRUE) !== FALSE);
   }
@@ -427,6 +428,13 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
       [(int) $parent->id()],
       array_values(array_map('intval', $ids)),
     );
+  }
+
+  /**
+   * The runtime hook class.
+   */
+  private function hooks(): MenuAutopilotHooks {
+    return $this->container->get(MenuAutopilotHooks::class);
   }
 
 }
