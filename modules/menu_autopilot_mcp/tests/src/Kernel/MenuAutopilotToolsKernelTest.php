@@ -596,6 +596,38 @@ final class MenuAutopilotToolsKernelTest extends KernelTestBase {
   }
 
   /**
+   * With no response-size guard at all, the tool refuses.
+   *
+   * An unknown profile cap must not fall back to the module ceiling alone.
+   */
+  public function testNoResponseGuardRefuses(): void {
+    $tool = $this->tool('menu_autopilot_status');
+    \Closure::bind(function (): void {
+      unset($this->governanceExfiltrationGuard);
+    }, $tool, McpGovernedToolBase::class)();
+    \Closure::bind(function (): void {
+      $this->exfiltrationGuard = NULL;
+    }, $tool, get_class($tool))();
+    $this->setResponseCap(1024);
+
+    $execute = new \ReflectionMethod($tool, 'doExecute');
+    $execute->setAccessible(TRUE);
+    self::assertFalse($execute->invoke($tool, [])->isSuccess());
+  }
+
+  /**
+   * Sets the default profile's response-size cap and drops cached profiles.
+   */
+  private function setResponseCap(int $bytes): void {
+    $this->config('mcp_sentinel.mcp_policy_profile.default')
+      ->set('response_size_cap', $bytes)
+      ->save();
+    $this->container->get('entity_type.manager')
+      ->getStorage('mcp_policy_profile')
+      ->resetCache();
+  }
+
+  /**
    * Asserts a tool honours a profile cap below the module's own ceiling.
    */
   private function assertResponseCapApplies(object $tool): void {
@@ -606,16 +638,11 @@ final class MenuAutopilotToolsKernelTest extends KernelTestBase {
     $resolver = $this->container->get('mcp_sentinel.policy_resolver');
 
     // The status report for an empty site is well under 1 KiB.
-    $this->config('mcp_sentinel.mcp_policy_profile.default')
-      ->set('response_size_cap', 1024)
-      ->save();
+    $this->setResponseCap(1024);
     self::assertSame(1024, $limit->invoke($tool, $resolver->resolve($this->governed)));
     self::assertTrue($execute->invoke($tool, [])->isSuccess());
 
-    $this->config('mcp_sentinel.mcp_policy_profile.default')
-      ->set('response_size_cap', 16)
-      ->save();
-    $this->container->get('entity_type.manager')->getStorage('mcp_policy_profile')->resetCache();
+    $this->setResponseCap(16);
     self::assertSame(16, $limit->invoke($tool, $resolver->resolve($this->governed)));
     self::assertFalse($execute->invoke($tool, [])->isSuccess());
   }
