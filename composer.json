@@ -21,7 +21,7 @@
         "source": "https://github.com/Wilkes-Liberty/menu_autopilot"
     },
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.3",
         "drupal/core": "^11.4 || ^12"
     },
     "suggest": {
