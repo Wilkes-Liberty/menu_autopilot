@@ -20,8 +20,8 @@ variables:
   # exercise is not a claim, so each live branch of that constraint gets a job.
   # OPT_IN_* surfaces the job; _AUTORUN_* ('all') makes it run automatically
   # instead of staying manual.
-  # PREVIOUS_MINOR = prior minor of the current major (11.4), which is the
-  # declared floor. Current is 11.5 (~11.0). There is no previous-major job:
+  # PREVIOUS_MINOR = prior minor of the current major. Keep it at or above
+  # the declared floor (11.4); GitHub pins 11.4 itself. No previous-major job:
   # Drupal 10 reached end of life upstream on 2026-12-11 and is not claimed.
   OPT_IN_TEST_PREVIOUS_MINOR: '1'
   _AUTORUN_PREVIOUS_MINOR: 'all'
