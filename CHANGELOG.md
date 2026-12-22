@@ -6,6 +6,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-21
+
+### Changed
+- The optional MCP submodule requires Tool API 1.0.0-rc1 or later. The tools already use `ListInputDefinition` because rc1 dropped `InputDefinition` `$multiple`. A site still on 1.0.0-beta8 cannot load them.
+- Requires Drupal 11.4 or later. Drupal 10.6 and 11.3 reached end of life upstream on 2026-12-11; earlier releases of this module remain available for sites still on them.
+
+### Fixed
+- The MCP tools apply the policy profile's response-size cap again on MCP Sentinel 2.22.0 to 2.31.x. Since the last release they read a tool-base property that only exists from 2.32.0, so on older 2.x releases only the module's 128 KiB ceiling applied. They now fall back to Sentinel's own guard service, and refuse a result if no guard is available.
+
 ## [1.5.6] - 2026-12-18
 
 ### Docs
