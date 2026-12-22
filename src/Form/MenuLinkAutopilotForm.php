@@ -26,8 +26,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * This is not a FormInterface form. menu_link_content owns the form;
  * this class adds the Menu Autopilot section and writes the map field.
- * Procedural wrappers in menu_autopilot.module keep the hook and Form
- * API callback names (tests and #entity_builders look those up).
+ * Form API #validate and #entity_builders point at ClassName:method
+ * callbacks on this class.
  */
 final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
 
@@ -92,7 +92,7 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
         // Say so, and say what saving this form means, because a sync
         // never enables a link an editor chose to disable.
         $form['menu_autopilot_managed']['#markup'] = $this->t('This link is kept in sync by Menu Autopilot. It is disabled because another module disabled it while Menu Autopilot was saving it, not because an editor chose to. The next sync run by an account that may enable menu links enables it. If you save this form with <em>Enabled</em> unchecked, the link stays disabled until an editor enables it.');
-        $form['#entity_builders'][] = '_menu_autopilot_managed_link_form_builder';
+        $form['#entity_builders'][] = static::class . ':managedLinkFormBuilder';
       }
       return;
     }
@@ -281,8 +281,8 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
       ];
     }
 
-    $form['#entity_builders'][] = '_menu_autopilot_link_form_builder';
-    $form['#validate'][] = '_menu_autopilot_link_form_validate';
+    $form['#entity_builders'][] = static::class . ':linkFormBuilder';
+    $form['#validate'][] = static::class . ':validateLinkForm';
   }
 
   /**
@@ -387,6 +387,26 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
   }
 
   /**
+   * Entity builder callback: writes the Menu Autopilot values onto the link.
+   *
+   * Form API looks this ClassName:method up from #entity_builders.
+   * $entity_type_id and $form are the builder signature; the body does
+   * not read them.
+   *
+   * @param string $entity_type_id
+   *   The entity type id ('menu_link_content').
+   * @param \Drupal\menu_link_content\MenuLinkContentInterface $link
+   *   The menu link being built.
+   * @param array $form
+   *   The complete form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The current form state.
+   */
+  public function linkFormBuilder(string $entity_type_id, MenuLinkContentInterface $link, array &$form, FormStateInterface $form_state): void {
+    $this->buildLink($link, $form_state);
+  }
+
+  /**
    * Entity builder for an automatic child that a sync save left disabled.
    *
    * An editor who saves the link form with Enabled unchecked has chosen
@@ -408,6 +428,26 @@ final class MenuLinkAutopilotForm implements ContainerInjectionInterface {
       return;
     }
     $this->syncManager->releaseDisabledBySaveFlag($link);
+  }
+
+  /**
+   * Entity builder callback for a child a sync save left disabled.
+   *
+   * Form API looks this ClassName:method up from #entity_builders.
+   * $entity_type_id and $form are the builder signature; the body does
+   * not read them.
+   *
+   * @param string $entity_type_id
+   *   The entity type id ('menu_link_content').
+   * @param \Drupal\menu_link_content\MenuLinkContentInterface $link
+   *   The menu link being built.
+   * @param array $form
+   *   The complete form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The current form state.
+   */
+  public function managedLinkFormBuilder(string $entity_type_id, MenuLinkContentInterface $link, array &$form, FormStateInterface $form_state): void {
+    $this->buildManagedLink($link, $form_state);
   }
 
   /**

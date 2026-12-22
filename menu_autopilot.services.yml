@@ -13,3 +13,7 @@ services:
     arguments: ['@entity_type.manager', '@menu_autopilot.source_resolver', '@token', '@current_user', '@logger.channel.menu_autopilot', '@menu_autopilot.status_reporter']
     tags:
       - { name: needs_destruction }
+  Drupal\menu_autopilot\Form\MenuLinkAutopilotForm:
+    class: Drupal\menu_autopilot\Form\MenuLinkAutopilotForm
+    factory: ['Drupal\menu_autopilot\Form\MenuLinkAutopilotForm', 'create']
+    arguments: ['@service_container']
