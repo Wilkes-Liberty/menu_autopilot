@@ -10,7 +10,9 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\mcp_sentinel\McpPolicyProfileInterface;
 use Drupal\mcp_sentinel\Plugin\tool\Tool\McpEntityToolTrait;
 use Drupal\mcp_sentinel\Plugin\tool\Tool\McpGovernedToolBase;
+use Drupal\mcp_sentinel\Service\McpExfiltrationGuard;
 use Drupal\tool\ExecutableResult;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Shares access, rate limiting and refusal handling for Menu Autopilot tools.
@@ -33,6 +35,26 @@ abstract class MenuAutopilotToolBase extends McpGovernedToolBase {
    * The resolved profile's response-size cap applies when it is lower.
    */
   protected const MAX_RESULT_BYTES = 131072;
+
+  /**
+   * Sentinel's response-size resolver, for releases before 2.32.0.
+   *
+   * MCP Sentinel 2.32.0 added governanceExfiltrationGuard to the parent. The
+   * declared floor, 2.22.0, does not have it, so this copy keeps the profile
+   * cap applied there.
+   */
+  protected ?McpExfiltrationGuard $exfiltrationGuard = NULL;
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
+    $instance->exfiltrationGuard = $container->has('mcp_sentinel.exfiltration_guard')
+      ? $container->get('mcp_sentinel.exfiltration_guard')
+      : NULL;
+    return $instance;
+  }
 
   /**
    * Runs the operation against Menu Autopilot's own services.
@@ -115,12 +137,19 @@ abstract class MenuAutopilotToolBase extends McpGovernedToolBase {
 
   /**
    * The smaller of this module's ceiling and the profile's response-size cap.
+   *
+   * @throws \LogicException
+   *   When no response-size guard is available. doExecute() then refuses.
    */
   protected function resultLimit(McpPolicyProfileInterface $profile): int {
-    // Parent @api property; parent::create() already injects the service.
-    $cap = $this->governanceExfiltrationGuard === NULL
-      ? 0
-      : (int) $this->governanceExfiltrationGuard->effectiveResponseSizeCap($profile);
+    // The parent's guard (MCP Sentinel 2.32.0 and later) wins. `??` reads it
+    // without a warning on older releases, where the property does not exist.
+    $guard = $this->governanceExfiltrationGuard ?? $this->exfiltrationGuard;
+    if ($guard === NULL) {
+      // Without a guard the profile cap is unknown. Refuse, do not skip it.
+      throw new \LogicException('No MCP Sentinel response-size guard.');
+    }
+    $cap = (int) $guard->effectiveResponseSizeCap($profile);
     return $cap > 0 ? min(static::MAX_RESULT_BYTES, $cap) : static::MAX_RESULT_BYTES;
   }
 
