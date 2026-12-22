@@ -11,10 +11,10 @@ use Symfony\Component\Yaml\Yaml;
 /**
  * The declared Drupal range must keep the supported floors and include 12.
  *
- * The claim was narrowed from ^10.3 || ^11 to ^10.6 || ^11.3, with CI that
- * actually runs those floors. Adding || ^12 must not quietly reopen 10.5
- * or 11.2, and the optional MCP submodule must not claim 12 until its
- * dependencies do. The tools submodule also requires Tool API 1.0.0-rc1:
+ * The floor is 11.4: Drupal 10.6 and 11.3 reached end of life upstream on
+ * 2026-12-11, and CI runs 11.4 as the floor leg. The range must not quietly
+ * reopen 10.x or 11.3, and the optional MCP submodule must not claim 12 until
+ * its dependencies do. The tools submodule also requires Tool API 1.0.0-rc1:
  * NormalizeUrisTool uses ListInputDefinition after rc1 dropped
  * InputDefinition::$multiple.
  *
@@ -26,7 +26,7 @@ final class CoreVersionRequirementTest extends TestCase {
    * Composer and the main info file must declare the same range.
    */
   public function testMainModuleDeclaresTheSupportedRange(): void {
-    $expected = '^10.6 || ^11.3 || ^12';
+    $expected = '^11.4 || ^12';
     $this->assertSame($expected, $this->infoRequirement('menu_autopilot.info.yml'));
     $this->assertSame($expected, $this->composerCoreConstraint());
   }
@@ -36,7 +36,7 @@ final class CoreVersionRequirementTest extends TestCase {
    */
   public function testMcpSubmoduleDoesNotClaimDrupal12(): void {
     $this->assertSame(
-      '^10.6 || ^11.3',
+      '^11.4',
       $this->infoRequirement('modules/menu_autopilot_mcp/menu_autopilot_mcp.info.yml'),
     );
   }
@@ -69,10 +69,9 @@ final class CoreVersionRequirementTest extends TestCase {
    */
   public function testConstraintKeepsFloorsAndIncludesDrupal12(): void {
     $constraint = $this->composerCoreConstraint();
-    $this->assertTrue(Semver::satisfies('10.6.0', $constraint));
-    $this->assertFalse(Semver::satisfies('10.5.99', $constraint));
-    $this->assertTrue(Semver::satisfies('11.3.0', $constraint));
-    $this->assertFalse(Semver::satisfies('11.2.99', $constraint));
+    $this->assertFalse(Semver::satisfies('10.6.99', $constraint));
+    $this->assertFalse(Semver::satisfies('11.3.99', $constraint));
+    $this->assertTrue(Semver::satisfies('11.4.0', $constraint));
     $this->assertTrue(Semver::satisfies('12.0.0', $constraint));
     $this->assertFalse(Semver::satisfies('13.0.0', $constraint));
   }
