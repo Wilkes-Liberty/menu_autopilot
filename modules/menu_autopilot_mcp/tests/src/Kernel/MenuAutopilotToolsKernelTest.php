@@ -573,6 +573,81 @@ final class MenuAutopilotToolsKernelTest extends KernelTestBase {
   }
 
   /**
+   * The profile's response-size cap applies with the parent's guard.
+   */
+  public function testResponseCapWithParentGuard(): void {
+    $this->assertResponseCapApplies($this->tool('menu_autopilot_status'));
+  }
+
+  /**
+   * The profile's response-size cap applies without the parent's guard.
+   *
+   * MCP Sentinel added governanceExfiltrationGuard to its tool base in
+   * 2.32.0. The declared floor, 2.22.0, has no such property. Removing it
+   * from the instance gives the parent that older shape. Reading the missing
+   * property must not skip the cap.
+   */
+  public function testResponseCapWithoutParentGuard(): void {
+    $tool = $this->tool('menu_autopilot_status');
+    \Closure::bind(function (): void {
+      unset($this->governanceExfiltrationGuard);
+    }, $tool, McpGovernedToolBase::class)();
+    $this->assertResponseCapApplies($tool);
+  }
+
+  /**
+   * With no response-size guard at all, the tool refuses.
+   *
+   * An unknown profile cap must not fall back to the module ceiling alone.
+   */
+  public function testNoResponseGuardRefuses(): void {
+    $tool = $this->tool('menu_autopilot_status');
+    \Closure::bind(function (): void {
+      unset($this->governanceExfiltrationGuard);
+    }, $tool, McpGovernedToolBase::class)();
+    \Closure::bind(function (): void {
+      $this->exfiltrationGuard = NULL;
+    }, $tool, get_class($tool))();
+    $this->setResponseCap(1024);
+
+    $execute = new \ReflectionMethod($tool, 'doExecute');
+    $execute->setAccessible(TRUE);
+    self::assertFalse($execute->invoke($tool, [])->isSuccess());
+  }
+
+  /**
+   * Sets the default profile's response-size cap and drops cached profiles.
+   */
+  private function setResponseCap(int $bytes): void {
+    $this->config('mcp_sentinel.mcp_policy_profile.default')
+      ->set('response_size_cap', $bytes)
+      ->save();
+    $this->container->get('entity_type.manager')
+      ->getStorage('mcp_policy_profile')
+      ->resetCache();
+  }
+
+  /**
+   * Asserts a tool honours a profile cap below the module's own ceiling.
+   */
+  private function assertResponseCapApplies(object $tool): void {
+    $execute = new \ReflectionMethod($tool, 'doExecute');
+    $execute->setAccessible(TRUE);
+    $limit = new \ReflectionMethod($tool, 'resultLimit');
+    $limit->setAccessible(TRUE);
+    $resolver = $this->container->get('mcp_sentinel.policy_resolver');
+
+    // The status report for an empty site is well under 1 KiB.
+    $this->setResponseCap(1024);
+    self::assertSame(1024, $limit->invoke($tool, $resolver->resolve($this->governed)));
+    self::assertTrue($execute->invoke($tool, [])->isSuccess());
+
+    $this->setResponseCap(16);
+    self::assertSame(16, $limit->invoke($tool, $resolver->resolve($this->governed)));
+    self::assertFalse($execute->invoke($tool, [])->isSuccess());
+  }
+
+  /**
    * Runs fixture code as an account MCP Sentinel does not govern.
    *
    * Sentinel's presave rules apply to every save the governed account makes,
