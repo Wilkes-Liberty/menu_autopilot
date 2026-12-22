@@ -32,8 +32,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The floor of each declared range, plus the ceiling. The module
-          # declares ^10.6 || ^11.3 || ^12 in both composer.json and the info.yml.
+          # The floor of the declared range, plus the ceiling. The module
+          # declares ^11.4 || ^12 in both composer.json and the info.yml.
+          # Drupal 10.6 and 11.3 reached end of life upstream on 2026-12-11,
+          # so the floor is 11.4.
           #
           # Every floor gets a leg, because a claim CI does not exercise is not
           # a claim — it is a promise nobody checked. Drupal 12.0.0 is GA
@@ -43,21 +45,15 @@ jobs:
           # next-major opt-in (manual) plus CoreVersionRequirementTest.
           #
           # `constraint` is spelled out per leg rather than derived from
-          # `drupal`: ^11.3 means ">=11.3 <12" and resolves to 11.4, so an
-          # "11.3" leg built that way silently retests the ceiling. A floor leg
-          # pins its minor (~11.3.0); the ceiling leg deliberately floats (^11).
+          # `drupal`: ^11.4 means ">=11.4 <12" and resolves to the newest
+          # 11.x, so an "11.4" leg built that way silently retests the
+          # ceiling. A floor leg pins its minor (~11.4.0); the ceiling leg
+          # deliberately floats (^11).
           #
-          # phpunit is pinned per leg because Drupal 10's core-dev hard-requires
-          # ^9.6. That version predates PHP 8 attributes and does not error on
-          # one it cannot read — it ignores it, and quietly collects fewer
-          # tests. The count floor below is what proves both versions collected
-          # the same suite rather than assuming it.
-          - drupal: '10.6'
-            constraint: '~10.6.0'
-            php: '8.3'
-            phpunit: '^9.6'
-          - drupal: '11.3'
-            constraint: '~11.3.0'
+          # phpunit is pinned per leg so the count floor below compares like
+          # with like.
+          - drupal: '11.4'
+            constraint: '~11.4.0'
             php: '8.3'
             phpunit: '^11.5'
           - drupal: '11'
@@ -131,15 +127,9 @@ jobs:
           # -W (--with-all-dependencies): recommended-project ships a
           # composer.lock, so each require is a *partial* update and composer
           # refuses to move the transitive packages the lock pins. -W lets it.
-          # 11.3.23 is the last 11.3 release. Security support for that minor
-          # ended 2026-12-11, and Composer 2.9+ refuses the pin during require
-          # even when COMPOSER_NO_AUDIT is set. Lift advisory blocking only
-          # for this declared floor. Supported minors keep the block.
+          # Every leg keeps Composer advisory blocking on.
           # The sentinel pin stays ^2.22 on every leg. That range is 2.x;
           # 3.8.2 denies these governed-tool tests.
-          if [ "${DRUPAL_CONSTRAINT}" = "~11.3.0" ]; then
-            composer config policy.advisories.block false
-          fi
           retry composer require -W --no-interaction --no-progress \
             "drupal/menu_autopilot:*@dev"
           # Tool API and MCP Sentinel are needed only by the optional

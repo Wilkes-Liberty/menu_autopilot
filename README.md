@@ -124,7 +124,7 @@ edit to an automatic child is overwritten by the next sync. The optional
 It needs [Tool API](https://www.drupal.org/project/tool) 1.0.0-rc1 or later
 and [MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) 2.22 or later.
 Menu Autopilot itself depends on neither. The submodule declares Drupal
-`^10.6 || ^11.3` only, because Tool API declares `^10.5 || ^11`. Every tool
+`^11.4` only, because Tool API declares `^10.5 || ^11`. Every tool
 needs MCP Sentinel governance to be ready, the `access mcp sentinel context`
 permission and the
 restricted `use menu autopilot mcp tools` permission. Every refusal is one fixed
@@ -174,7 +174,7 @@ These are deliberately not tools:
 
 ## Requirements
 
-- Drupal 10.6+ / 11.3+ / 12
+- Drupal 11.4+ / 12
 - Core `menu_link_content` and `node`
 - Suggested: [Token](https://www.drupal.org/project/token) — adds the token browser UI and extra
   tokens for the child-label pattern (core's token service handles `[node:*]` without it).
