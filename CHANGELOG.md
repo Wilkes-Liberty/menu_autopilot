@@ -6,6 +6,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-22
+
+### Changed
+- Runtime hooks live in `MenuAutopilotHooks` with `#[Hook]`. Form API callbacks use `ClassName:method`. Install, uninstall, and update hooks stay procedural.
+- Release packages no longer include the cspell word list. Tests in every
+  submodule stay excluded through one recursive rule.
+
 ## [1.6.1] - 2026-12-22
 
 ### Changed
