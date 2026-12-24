@@ -383,8 +383,7 @@ final class MenuAutopilotHooks {
    * Whether a submit handler is menu_ui's node-form writer.
    */
   private static function isMenuUiNodeSubmit(mixed $handler): bool {
-    return $handler === 'menu_ui_form_node_form_submit'
-      || $handler === 'Drupal\menu_ui\Hook\MenuUiHooks:formNodeFormSubmit';
+    return $handler === 'Drupal\menu_ui\Hook\MenuUiHooks:formNodeFormSubmit';
   }
 
 }
