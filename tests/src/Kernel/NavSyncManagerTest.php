@@ -16,6 +16,8 @@ use Drupal\path_alias\Entity\PathAlias;
  * @group menu_autopilot
  * @coversDefaultClass \Drupal\menu_autopilot\NavSyncManager
  */
+#[\PHPUnit\Framework\Attributes\Group('menu_autopilot')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class NavSyncManagerTest extends KernelTestBase {
 
   use MenuAutopilotKernelFixtureTrait;

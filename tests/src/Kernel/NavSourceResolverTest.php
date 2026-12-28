@@ -13,6 +13,8 @@ use Drupal\node\Entity\Node;
  * @group menu_autopilot
  * @coversDefaultClass \Drupal\menu_autopilot\NavSourceResolver
  */
+#[\PHPUnit\Framework\Attributes\Group('menu_autopilot')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class NavSourceResolverTest extends KernelTestBase {
 
   use MenuAutopilotKernelFixtureTrait;

@@ -22,6 +22,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * @group menu_autopilot
  */
+#[\PHPUnit\Framework\Attributes\Group('menu_autopilot')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class InternalFieldApiWriteTest extends KernelTestBase {
 
   use UserCreationTrait;

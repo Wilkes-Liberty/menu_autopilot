@@ -15,6 +15,8 @@ use Drupal\node\Entity\NodeType;
  *
  * @group menu_autopilot
  */
+#[\PHPUnit\Framework\Attributes\Group('menu_autopilot')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class TaxonomyOptionalTest extends KernelTestBase {
 
   /**

@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
  * @group menu_autopilot
  * @coversDefaultClass \Drupal\menu_autopilot\NavSyncManager
  */
+#[\PHPUnit\Framework\Attributes\Group('menu_autopilot')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class DisabledBySaveChildTest extends KernelTestBase implements LoggerInterface {
 
   use RfcLoggerTrait;

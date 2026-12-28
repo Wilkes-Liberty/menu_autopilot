@@ -24,6 +24,8 @@ use Drupal\node\Entity\Node;
  *
  * @group menu_autopilot
  */
+#[\PHPUnit\Framework\Attributes\Group('menu_autopilot')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
 
   use MenuAutopilotKernelFixtureTrait;

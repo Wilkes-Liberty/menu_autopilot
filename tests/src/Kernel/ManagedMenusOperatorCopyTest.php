@@ -20,6 +20,8 @@ use Drupal\menu_link_content\Entity\MenuLinkContent;
  *
  * @group menu_autopilot
  */
+#[\PHPUnit\Framework\Attributes\Group('menu_autopilot')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class ManagedMenusOperatorCopyTest extends KernelTestBase {
 
   /**
