@@ -24,6 +24,9 @@
         "php": ">=8.3",
         "drupal/core": "^11.4 || ^12"
     },
+    "require-dev": {
+        "drush/drush": "^13"
+    },
     "suggest": {
         "drupal/token": "Adds the token browser UI and extra tokens for the child link title pattern.",
         "drupal/mcp_sentinel": "Required only by the Menu Autopilot MCP submodule (menu_autopilot_mcp): ^2.22.",
