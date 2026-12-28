@@ -16,6 +16,8 @@ use Drupal\menu_link_content\MenuLinkContentInterface;
  * @group menu_autopilot
  * @coversDefaultClass \Drupal\menu_autopilot\NavStatusReporter
  */
+#[\PHPUnit\Framework\Attributes\Group('menu_autopilot')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class NavStatusReporterTest extends KernelTestBase {
 
   use MenuAutopilotKernelFixtureTrait;

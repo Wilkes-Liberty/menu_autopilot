@@ -25,6 +25,8 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
  *
  * @group menu_autopilot
  */
+#[\PHPUnit\Framework\Attributes\Group('menu_autopilot')]
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class InternalFieldAccessTest extends KernelTestBase {
 
   use UserCreationTrait;
