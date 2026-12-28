@@ -195,13 +195,8 @@ jobs:
           MIN_TESTS: '82'
         run: |
           set -euo pipefail
-          # One invocation per directory: PHPUnit 9.6 takes a *single*
-          # <directory|file> argument while 10+ accept a list, and passing two
-          # to 9.6 does not error — it silently runs the first and ignores the
-          # rest. Green, on part of the suite.
           # Absolute -c path: kernel tests may run in separate processes, and a
-          # child does not inherit this working directory. 9.6 passes a relative
-          # config path straight through, so every child dies on it.
+          # child does not inherit this working directory.
           config="${PWD}/web/core/phpunit.xml.dist"
           module="${PWD}/web/modules/contrib/menu_autopilot"
 
@@ -235,9 +230,7 @@ jobs:
 
           # Assert the *count*, not the exit status. An exit code only says the
           # tests that ran passed; it cannot say which ran. JUnit XML is used
-          # because its shape is stable across 9.6 and 11, unlike the summary
-          # line — and the count is what proves both PHPUnit versions collected
-          # the same suite.
+          # because its shape is stable, unlike the summary line.
           total="$(cat junit-base-*.xml | grep -ho '<testcase ' | wc -l | tr -d ' ')"
           echo "Collected ${total} tests outside the MCP submodule (floor ${MIN_TESTS})."
           if [ "${total}" -lt "${MIN_TESTS}" ]; then
