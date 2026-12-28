@@ -6,10 +6,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Fixed
-
-- Declare kernel test process isolation explicitly for Drupal 11.5 and later.
-
 ## [1.6.2] - 2026-12-22
 
 ### Changed
