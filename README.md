@@ -53,7 +53,7 @@ no schema to teach your GraphQL/JSON:API layer.
 
 ## Quick start
 
-1. `composer require 'drupal/menu_autopilot:^1.0'` and enable the module.
+1. `composer require 'drupal/menu_autopilot:^1.6'` and enable the module.
 2. Edit a top-level menu link (e.g. **Platforms**) → **Menu Autopilot: children of Platforms** → pick a source
    (e.g. *Taxonomy term* → your "Platform" term + the node field that references it). If the
    parent already has children, choose whether to reuse matching links (and whether
