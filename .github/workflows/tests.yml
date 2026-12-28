@@ -1,13 +1,5 @@
 name: Tests
 
-# Runs the PHPUnit suite and the static checks on every PR and on push to 1.x.
-#
-# Until this existed, GitHub ran no tests at all for this module: only
-# changelog and dependabot-automerge. The drupalcode pipeline
-# was the single venue that could see a regression, and a repo whose only gate
-# lives somewhere else is a repo where a PR can go green, merge and ship while
-# the suite is broken. It also let the two venues disagree silently, which is
-# how a sibling module shipped a release with six red jobs.
 on:
   # No `branches:` filter on pull_request. That key filters the BASE branch, so
   # a PR stacked on another feature branch runs zero checks and then reports
@@ -22,6 +14,8 @@ concurrency:
   group: tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Drupal.org runs the standard module suite. GitHub adds
+# optional MCP coverage, test counts and static analysis with Tool API and Drush installed.
 jobs:
   phpunit:
     name: PHPUnit (Drupal ${{ matrix.drupal }}, PHP ${{ matrix.php }})
@@ -263,32 +257,6 @@ jobs:
             echo "::error::Only ${mcp} MCP tools tests ran, below the floor of ${MIN_MCP_TESTS}. They skip when Tool API or MCP Sentinel is missing, so check the install step."
             exit 1
           fi
-
-  phpcs:
-    name: Drupal coding standards
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: module
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          coverage: none
-
-      - name: Install PHPCS + the Drupal standard
-        run: |
-          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
-          composer global require --no-interaction --no-progress \
-            squizlabs/php_codesniffer drupal/coder
-
-      - name: phpcs
-        working-directory: module
-        run: |
-          # The module's own phpcs.xml.dist, so this and the drupalcode phpcs
-          # job check the same ruleset rather than two similar ones.
-          ~/.composer/vendor/bin/phpcs --standard=phpcs.xml.dist -p
 
   phpstan:
     name: PHPStan
