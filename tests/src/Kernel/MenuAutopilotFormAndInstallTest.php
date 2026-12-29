@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\menu_autopilot\Kernel;
 
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\menu_autopilot\Form\MenuAutopilotSettingsForm;
 use Drupal\menu_autopilot\Form\MenuLinkAutopilotForm;
@@ -17,10 +18,10 @@ use Drupal\node\Entity\Node;
 /**
  * Covers node-form alter, install backfill, and operator-copy helpers.
  *
- * These cases call MenuAutopilotHooks after-build, the 10201 marker
- * backfill, MenuLinkAutopilotForm for operator-copy lists, and
- * NavStatusReporter for existing-children policy and sort keys. They
- * are not the sync engine.
+ * These cases call MenuAutopilotHooks form alter and after-build, the
+ * 10201 marker backfill, MenuLinkAutopilotForm for operator-copy lists,
+ * and NavStatusReporter for existing-children policy and sort keys.
+ * They are not the sync engine.
  *
  * @group menu_autopilot
  */
@@ -177,9 +178,38 @@ final class MenuAutopilotFormAndInstallTest extends KernelTestBase {
   }
 
   /**
+   * Node-form alter only defers sync and registers after-build.
+   *
+   * After-build already sees menu_ui's widget, so matching that submit does
+   * not depend on the form alter running before menu_ui.
+   */
+  public function testNodeFormAlterDoesNotOrderBeforeMenuUi(): void {
+    $method = new \ReflectionMethod(MenuAutopilotHooks::class, 'formNodeFormAlter');
+    $attributes = $method->getAttributes(Hook::class);
+    $this->assertCount(1, $attributes);
+    $arguments = $attributes[0]->getArguments();
+    $this->assertSame(
+      'form_node_form_alter',
+      $arguments['hook'] ?? $arguments[0] ?? NULL,
+    );
+    $this->assertArrayNotHasKey('order', $arguments);
+
+    $request = $this->container->get('request_stack')->getCurrentRequest();
+    $this->assertNotNull($request);
+    $form = [];
+    $this->hooks()->formNodeFormAlter($form, new FormState(), 'node_article_form');
+    $this->assertTrue((bool) $request->attributes->get('_menu_autopilot_defer_node_sync'));
+    $this->assertSame(
+      [MenuAutopilotHooks::class . ':nodeFormAfterBuild'],
+      $form['#after_build'],
+    );
+  }
+
+  /**
    * Node-form after-build hides a managed child and flushes after menu_ui.
    *
-   * The form alter runs before menu_ui, so this work cannot happen there.
+   * After-build runs on the finished form, so this matching does not
+   * depend on the form alter running before menu_ui.
    */
   public function testNodeFormAfterBuildHidesManagedMenuAndFlushesLast(): void {
     $parent = $this->createDynamicParent();
