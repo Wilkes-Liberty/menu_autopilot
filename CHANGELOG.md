@@ -6,6 +6,21 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-12-29
+
+### Changed
+- Removed duplicate checks from GitHub Actions. Drupal.org runs the shared Drupal checks.
+- Node-form after-build matches only `MenuUiHooks::formNodeFormSubmit`. The pre-11.4 procedural submit id is gone with the 11.4 floor. Behavior is unchanged on supported cores.
+- The optional MCP submodule supports MCP Sentinel 2.22 or later and 3.x (`>=2.22.0, <4.0.0`), and CI tests both. The tools are unchanged.
+- The node-form alter no longer orders itself before menu_ui. After-build already sees the finished form, including menu_ui's widget, so submit matching does not depend on alter order. Behavior is unchanged.
+
+### Fixed
+- CI installs `drupal/core` in place of `drupal/core-recommended`, which pins
+  `masterminds/html5` to a version Composer blocks over security advisories.
+  Advisory blocking stays on. The module is unchanged.
+- Declare kernel test process isolation explicitly and make Drush available to static analysis.
+- The README install command uses `^1.6`, the current release line (#3650046).
+
 ## [1.6.2] - 2026-12-22
 
 ### Changed
