@@ -7,7 +7,7 @@ package: 'Menu'
 core_version_requirement: ^11.4
 dependencies:
   - menu_autopilot:menu_autopilot
-  # Composer suggest and CI pin ^2.22; 3.x denies the governed-tool tests.
-  - mcp_sentinel:mcp_sentinel (>=2.22.0, <3.0.0)
+  # CI runs the tools tests on both majors.
+  - mcp_sentinel:mcp_sentinel (>=2.22.0, <4.0.0)
   # ListInputDefinition needs Tool API 1.0.0-rc1; beta8 cannot load the plugin.
   - tool:tool (>=1.0.0-rc1)

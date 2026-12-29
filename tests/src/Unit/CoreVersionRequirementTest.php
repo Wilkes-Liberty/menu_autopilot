@@ -16,9 +16,8 @@ use Symfony\Component\Yaml\Yaml;
  * reopen 10.x or 11.3, and the optional MCP submodule must not claim 12 until
  * its dependencies do. The tools submodule also requires Tool API 1.0.0-rc1:
  * NormalizeUrisTool uses ListInputDefinition after rc1 dropped
- * InputDefinition::$multiple. MCP Sentinel is 2.x only
- * (`>=2.22.0, <3.0.0`): composer suggest and CI pin ^2.22 because 3.x
- * denies the governed-tool tests.
+ * InputDefinition::$multiple. MCP Sentinel 2.22+ and 3.x are supported
+ * (`>=2.22.0, <4.0.0`), and CI runs the tools tests on both.
  *
  * @group menu_autopilot
  */
@@ -67,29 +66,28 @@ final class CoreVersionRequirementTest extends TestCase {
   }
 
   /**
-   * MCP tools need Sentinel 2.22+ on the 2.x line; 3.x is not claimed.
+   * MCP tools need Sentinel 2.22 or later, on the 2.x or 3.x line.
    */
-  public function testMcpSubmoduleRequiresSentinel2x(): void {
-    $expected = '>=2.22.0, <3.0.0';
+  public function testMcpSubmoduleSupportsSentinel2And3(): void {
+    $expected = '>=2.22.0, <4.0.0';
     $dependencies = $this->infoDependencies(
       'modules/menu_autopilot_mcp/menu_autopilot_mcp.info.yml',
     );
     $this->assertContains('mcp_sentinel:mcp_sentinel (' . $expected . ')', $dependencies);
 
     // Composer suggest is documentation, not a solver constraint, but it
-    // must not advertise 3.x while CI still pins ^2.22.
+    // must name the same range.
     $suggest = $this->composerSuggest('drupal/mcp_sentinel');
-    $this->assertStringContainsString('^2.22', $suggest);
-    $this->assertStringNotContainsString('^3', $suggest);
+    $this->assertStringContainsString('^2.22 || ^3.0', $suggest);
 
     // 2.22 remains the floor (the 2.22-2.31 guard copy still applies).
-    // 3.8.2 is the 3.x release CI names as denying these governed-tool tests.
     $this->assertFalse(Semver::satisfies('2.21.99', $expected));
     $this->assertTrue(Semver::satisfies('2.22.0', $expected));
     $this->assertTrue(Semver::satisfies('2.31.0', $expected));
     $this->assertTrue(Semver::satisfies('2.32.0', $expected));
-    $this->assertFalse(Semver::satisfies('3.0.0', $expected));
-    $this->assertFalse(Semver::satisfies('3.8.2', $expected));
+    $this->assertTrue(Semver::satisfies('3.0.0', $expected));
+    $this->assertTrue(Semver::satisfies('3.10.3', $expected));
+    $this->assertFalse(Semver::satisfies('4.0.0', $expected));
   }
 
   /**

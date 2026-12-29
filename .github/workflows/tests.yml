@@ -127,8 +127,8 @@ jobs:
           # composer.lock, so each require is a *partial* update and composer
           # refuses to move the transitive packages the lock pins. -W lets it.
           # Every leg keeps Composer advisory blocking on.
-          # The sentinel pin stays ^2.22 on every leg. That range is 2.x;
-          # 3.8.2 denies these governed-tool tests.
+          # This installs MCP Sentinel 2. A later step moves the same site to
+          # MCP Sentinel 3 and runs the tools tests again.
           retry composer require -W --no-interaction --no-progress \
             "drupal/menu_autopilot:*@dev"
           # Tool API and MCP Sentinel are needed only by the optional
@@ -256,6 +256,58 @@ jobs:
             exit 1
           fi
 
+      # MCP Sentinel 3 refuses a governed call without a verified principal, so
+      # a pass on 2.x says nothing about it. One more test runs here than on
+      # 2.x: the refusal without a principal.
+      - name: PHPUnit — MCP tools on MCP Sentinel 3 (blocking)
+        working-directory: drupal
+        env:
+          MIN_MCP_TESTS: '19'
+          SIMPLETEST_DB: 'sqlite://localhost/:memory:'
+          BROWSERTEST_OUTPUT_DIRECTORY: /tmp
+          SYMFONY_DEPRECATIONS_HELPER: weak
+        run: |
+          set -euo pipefail
+          retry() {
+            rc=0
+            for n in 1 2 3; do
+              "$@" && return 0
+              rc=$?
+              if [ "$n" -lt 3 ]; then
+                echo "::warning::attempt $n of 3 failed (exit $rc): $* - retrying"
+                sleep "$((15 * n))"
+              fi
+            done
+            return "$rc"
+          }
+          retry composer require -W --no-interaction --no-progress \
+            "drupal/mcp_sentinel:^3.0"
+          version="$(composer show --no-ansi --format=json drupal/mcp_sentinel | php -r 'echo json_decode(stream_get_contents(STDIN), TRUE)["versions"][0];')"
+          echo "MCP Sentinel: ${version}"
+          case "${version}" in
+            3.*) ;;
+            *) echo "::error::Expected MCP Sentinel 3, resolved ${version}."; exit 1 ;;
+          esac
+          vendor/bin/phpunit -c "${PWD}/web/core/phpunit.xml.dist" \
+            --log-junit "${PWD}/junit-sentinel3.xml" \
+            "${PWD}/web/modules/contrib/menu_autopilot/modules/menu_autopilot_mcp/tests/src/Kernel"
+
+          ran="$(php -r '
+            $xml = simplexml_load_file($argv[1]);
+            $ran = 0;
+            foreach ($xml->xpath("//testcase") as $case) {
+              if (!isset($case->skipped)) {
+                $ran++;
+              }
+            }
+            echo $ran;
+          ' junit-sentinel3.xml)"
+          echo "Ran ${ran} menu_autopilot_mcp tests on MCP Sentinel 3 (floor ${MIN_MCP_TESTS})."
+          if [ "${ran}" -lt "${MIN_MCP_TESTS}" ]; then
+            echo "::error::Only ${ran} menu_autopilot_mcp tests ran on MCP Sentinel 3, below the floor of ${MIN_MCP_TESTS}."
+            exit 1
+          fi
+
   phpstan:
     name: PHPStan
     runs-on: ubuntu-latest
@@ -328,7 +380,7 @@ jobs:
           # nothing about this module's code. Same Tool API floor as the
           # PHPUnit job: ^1.0.0-rc1, because the tools use ListInputDefinition.
           retry composer require -W --no-interaction --no-progress \
-            "drupal/mcp_sentinel:^2.22" \
+            "drupal/mcp_sentinel:^3.0" \
             "drupal/tool:^1.0.0-rc1"
           # drush is required, not optional: the module ships Drush commands
           # under src/Drush/Commands, and without it phpstan cannot resolve
