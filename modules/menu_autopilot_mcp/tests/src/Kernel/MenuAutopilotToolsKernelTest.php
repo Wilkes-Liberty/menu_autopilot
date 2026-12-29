@@ -7,6 +7,7 @@ namespace Drupal\Tests\menu_autopilot_mcp\Kernel;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\Tests\menu_autopilot_mcp\Traits\McpPrincipalTestTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
@@ -33,6 +34,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 final class MenuAutopilotToolsKernelTest extends KernelTestBase {
 
+  use McpPrincipalTestTrait;
   use UserCreationTrait;
 
   /**
@@ -113,6 +115,7 @@ final class MenuAutopilotToolsKernelTest extends KernelTestBase {
     $this->config('mcp_sentinel.settings')->set('governed_role_fallback', TRUE)->save();
     $this->setUpCurrentUser(['roles' => ['mcp_api']]);
     $this->governed = $this->container->get('current_user')->getAccount();
+    $this->setUpMcpPrincipal();
   }
 
   /**
@@ -134,6 +137,43 @@ final class MenuAutopilotToolsKernelTest extends KernelTestBase {
       $denied->execute();
       self::assertFalse($denied->getResultStatus(), $id);
       self::assertEmpty($denied->getResult()->getContextValues(), $id);
+    }
+  }
+
+  /**
+   * MCP Sentinel 3 refuses every tool when the caller is not verified.
+   *
+   * The account, role and permissions are the ones the other tests succeed
+   * with. Only the principal is missing.
+   */
+  public function testUnverifiedPrincipalIsRefused(): void {
+    if (!$this->sentinelRequiresPrincipal()) {
+      $this->markTestSkipped('MCP Sentinel 2 does not require a principal.');
+    }
+    Role::load('mcp_api')->grantPermission(self::WRITE_PERMISSION)->save();
+    $parent = $this->ungoverned(fn (): MenuLinkContentInterface => $this->createParent());
+    $inputs = [
+      'menu_autopilot_status' => [],
+      'menu_autopilot_link_info' => ['link' => $parent->uuid()],
+      'menu_autopilot_normalize_uris' => ['menus' => ['main']],
+    ];
+    // The same calls succeed with a principal, so the inputs are not at fault.
+    foreach ([TRUE, FALSE] as $verified) {
+      if (!$verified) {
+        $this->dropMcpPrincipal();
+      }
+      foreach ($inputs as $id => $values) {
+        $tool = $this->tool($id);
+        foreach ($values as $name => $value) {
+          $tool->setInputValue($name, $value);
+        }
+        self::assertTrue($tool->access(), $id);
+        $tool->execute();
+        self::assertSame($verified, $tool->getResultStatus(), $id . ': ' . $tool->getResultMessage());
+        if (!$verified) {
+          self::assertEmpty($tool->getResult()->getContextValues(), $id);
+        }
+      }
     }
   }
 

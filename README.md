@@ -122,14 +122,15 @@ edit to an automatic child is overwritten by the next sync. The optional
 `menu_autopilot_mcp` submodule answers that before the client writes.
 
 It needs [Tool API](https://www.drupal.org/project/tool) 1.0.0-rc1 or later
-and [MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) 2.22 or later.
+and [MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) 2.22 or later, including 3.x.
 Menu Autopilot itself depends on neither. The submodule declares Drupal
 `^11.4` only, because Tool API declares `^10.5 || ^11`. Every tool
 needs MCP Sentinel governance to be ready, the `access mcp sentinel context`
 permission and the
 restricted `use menu autopilot mcp tools` permission. Every refusal is one fixed
 message. Results are capped at 128 KiB, or the Sentinel profile's response cap
-when that is lower.
+when that is lower. MCP Sentinel 3 also refuses a call without a verified
+caller: the access token must name an issuer, subject, client and tenant.
 
 | Tool | Kind | What it returns |
 | --- | --- | --- |
