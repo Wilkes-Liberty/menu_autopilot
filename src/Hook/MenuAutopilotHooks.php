@@ -14,7 +14,6 @@ use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
-use Drupal\Core\Hook\Order\OrderBefore;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -187,12 +186,11 @@ final class MenuAutopilotHooks {
   /**
    * Implements hook_form_BASE_FORM_ID_alter() for node_form.
    *
-   * OrderBefore makes the previous alphabetical-before-menu_ui ordering
-   * explicit. The work that needs $form['menu'] and a flush submit after
-   * menu_ui's handler is done in #after_build, which runs once the form is
-   * fully built.
+   * Defers node sync for this request and registers #after_build. After-build
+   * already sees the finished form, including menu_ui's widget, so this alter
+   * does not need to run before menu_ui.
    */
-  #[Hook('form_node_form_alter', order: new OrderBefore(['menu_ui']))]
+  #[Hook('form_node_form_alter')]
   public function formNodeFormAlter(array &$form, FormStateInterface $form_state, string $form_id): void {
     $this->requestStack->getCurrentRequest()?->attributes->set('_menu_autopilot_defer_node_sync', TRUE);
     $form['#after_build'][] = static::class . ':nodeFormAfterBuild';
