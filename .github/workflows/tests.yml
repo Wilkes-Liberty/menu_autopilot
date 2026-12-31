@@ -179,8 +179,10 @@ jobs:
           # The optional MCP tools tests skip themselves when Tool API and MCP
           # Sentinel are absent, so a green run alone does not prove they ran.
           # They have their own floor, apart from MIN_TESTS below, and a
-          # skipped test does not count towards it.
-          MIN_MCP_TESTS: '15'
+          # skipped test does not count towards it. 18 run on Sentinel 2
+          # (19 exist; the unverified-principal refusal skips because 2.x
+          # has no principal guard). Raise this as the suite grows.
+          MIN_MCP_TESTS: '18'
           # Kernel tests need a database; SQLite keeps this hermetic with no
           # service container. Quoted: the value ends in a colon, which YAML
           # would otherwise read as a mapping key and refuse to parse at all.
